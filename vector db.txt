@@ -1,0 +1,20 @@
+vector database: benefits  of vector database is fast search and optimized storage.
+
+semantic search: based on user input it will search what user really wants.
+
+vector database options: chroma, redispiecone,milvus,weviate
+
+we can use chroma bec its free.
+
+fast response, storage of huge data, fault toreant
+
+DIFF BETWEEN RDBMS AND VECTORDB
+MADE FOR PURPOSE: TRANSACTIONNAL     = AI/ML
+DATA STORAGE: ROW/COLUMN             = VECTORS
+INDEXING  : INDEX                    = HASING/QUANTIZATION
+QUERY:      SQL                      = COSINE/ED(ORALLY WORK WITH MATCHING)
+
+Vector database :to search from large unstructured data where vector database came.
+
+whole data converted into vector embedings ans stored in vector database
+

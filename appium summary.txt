@@ -1,0 +1,69 @@
+mobile os:
+android: google inc / high
+ios: apple inc / high
+black berry : blackberry ltd / low
+windows: microsoft inc / medium
+
+types of mobile app:
+
+mobile web app:
+  web apps are not real applications , they are actually websites that open in ur smart phone with the help
+  of a webbrowser. mobile websites have broad audience of all the primary type of applicaion
+  
+  NATIVE APP:
+  A native app is developed specifically for one platform, it can be installed throught an application store
+  such as google play store or apple app store
+  example: whatsapp,fb, this app can use all the system applicaitons
+  
+  Hybrid app:
+  Hybrid apps are a way to expose content from existing websites in app format, they can be well describerd as a
+  
+  mixture of web app and nativve app.
+  
+  Tools Available to test mobile app:
+  
+  Appium
+  
+  selendroid
+  
+  ios-driver
+  
+  calabash
+  
+  moneytalk
+  
+  frank
+  
+  KIF
+  
+  Robotium
+  
+  
+  Appium:
+  
+  is cross platforom , open source, Androi& ios, we
+  
+  Appium is mobile web, native and hybrid s/w application test
+  automation tool developed and supported by Sause Labs
+  
+  Its is open-source s/w automation tool which is use useful to automate android and Ios platform apps
+  
+  
+  appium session: client will initiated a session with server that send post  request with json object 
+  called desired caps - ios & android
+  device name
+  device id
+  os
+  version
+  platform type - android
+  app package
+  server
+  
+  -----------------------------------
+  
+  WebdriverIO is an open-source testing framework designed for automating web and mobile applications
+2) It is built on top of the WebDriver protocol, which allows it to interact with browsers, simulating user actions like clicks, inputs, and navigation. WebdriverIO is primarily used for end-to-end (E2E) testing, 
+  but it can also be used for unit and integration testing of web applications.
+  3)You can use WebdriverIO with different test frameworks like Mocha, Jasmine, and Cucumber.
+  4)WebdriverIO is especially popular in the JavaScript ecosystem due to its ease of use and flexibility, 
+  particularly for developers and testers working with Node.js-based environments.

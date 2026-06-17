@@ -1,0 +1,3123 @@
+===================================================================================
+Refresh tokens should be stored in HttpOnly cookies so that JavaScript cannot access them,
+ preventing token theft via XSS attacks. 
+The browser automatically sends the cookie to the backend when refreshing tokens.
+===============================================================================
+This :--
+----
+In normal functions, this changes depending on how the function is called.
+Example:
+
+function Person(){
+  this.age = 0;
+  setInterval(function() {
+    this.age++;   // ❌ 'this' is not Person
+  }, 1000);
+}
+
+Here this inside setInterval refers to window (or undefined in strict mode).
+
+So developers used this trick:
+
+🔥 Arrow Function Fix
+
+ARROW FUNCTIONS DO NOT HAVE THEIR OWN THIS.
+THEY INHERIT THIS FROM THEIR SURROUNDING SCOPE (LEXICAL THIS).
+
+function Person() {
+  this.age = 0;
+
+  setInterval(() => {
+    this.age++;  // ✅ works correctly
+  }, 1000);
+}
+=========================================================================
+🧠 Simple Interview Explanation
+function abc(){
+  console.log(myfun)// undefined
+  let myfun = 2
+}
+abc()
+"With var, only declaration is hoisted, not assignment. 
+So the variable exists but holds undefined until execution reaches the assignment."
+=============================================================
+res.cookie('refreshToken', refreshToken, {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'strict',
+});
+
+Token Type		Send to FE?						Where Stored
+Access Token	Yes								Memory / Cookie
+Refresh Token	Yes (but via HTTP-only cookie)	HttpOnly Cookie
+
+===============================================
+When you use "export default UserForm", you must import it without curly braces. 
+Wrong: import { UserForm } from './UserForm';
+Right: import UserForm from './UserForm'; 
+================================================
+if want to use "import" keyword instead of require in nodejs , just configure "type": "module" in package.json file
+===================================================================
+
+GRAPHQL EXAMPLE: 
+===============
+query GetUser{
+\
+
+getUser(data;{id:123}){
+name
+email
+}
+}
+====================
+
+mutation createUser{
+createUser(data:{
+name:"suresh",
+email: "abc@gmail.com",
+age:30
+}){
+id
+name
+}
+}
+
+====================*****
+query{
+getDashBoard(data: {userId:"123"}){
+  user{
+  id
+  name
+  email
+  
+  team{
+	  id
+	  name
+  }
+  }
+  
+  notifications{
+	  title
+	  read
+  }
+  
+    activity {
+      message
+      timestamp
+    }
+
+}
+
+=========================
+
+
+GRAPHQL: GraphQL as a more efficient, faster, and exact way for frontend to get data from backend.
+
+Problem 1: REST gives too much data (Overfetching)
+Frontend asks exactly the fields it needs:
+
+{
+  user(id: 123) {
+    name
+    email
+  }
+}
+
+Problem 2: REST returns too little data (Underfetching)
+
+But REST requires 3 API calls:
+
+GET /users/123
+GET /users/123/orders
+GET /users/123/followers
+
+
+GraphQL solution: All in one request
+
+{
+  user(id: 123) {
+    name
+    email
+    orders {
+      id
+      price
+    }
+    followers {
+      name
+    }
+  }
+}
+
+
+👉 Only 1 request
+✔ 3x faster
+✔ Less code
+✔ Better for mobile apps
+
+Problem 3: With REST, backend must create many endpoints
+
+GET /users
+GET /users/:id
+GET /users/:id/posts
+GET /users/:id/posts/:postId/comments
+Becomes messy for large applications.
+
+GraphQL solution:
+👉 ONE single endpoint: /graphql
+Everything is fetched using queries and mutations.
+
+problem 4: Frontend and Backend often mismatch
+
+Frontend: “I only need 3 fields.”
+Backend: “My API returns 20 fields.”
+Frontend: “Can you add one more?”
+Backend must modify API.
+
+❗ This slows down development.
+
+GraphQL solution:
+👉 Frontend chooses whatever fields it wants.
+Backend only exposes schema once.
+No need for backend changes for new fields.
+
+
+GraphQL server is a backend server that:
+--------------------------------------------
+• Receives GraphQL queries via HTTP
+• Validates using schema
+• Calls resolver
+• Fetches data from database
+• Returns JSON response
+
+GraphQL server contains:
+
+• Schema
+• Resolver
+• GraphQL Engine
+• Data source
+
+Data transfer happens via HTTP POST request to /graphql
+Example:
+=============
+import { ApolloServer, gql } from "apollo-server";
+
+// Sample data
+const doctors = [
+  { id: "1", name: "Dr John", specialty: "Cardiology" },
+  { id: "2", name: "Dr Smith", specialty: "Dermatology" }
+];
+
+// Schema
+const typeDefs = gql`
+  type Doctor {
+    id: ID
+    name: String
+    specialty: String
+  }
+
+  type Query {
+    doctors: [Doctor]
+    doctor(id: ID): Doctor
+  }
+
+  type Mutation {
+    createDoctor(id: ID, name: String, specialty: String): Doctor
+  }
+`;
+
+// Resolver
+const resolvers = {
+  Query: {
+    doctors: () => doctors,
+    doctor: (_, { id }) => doctors.find(d => d.id === id)
+  },
+
+  Mutation: {
+    createDoctor: (_, { id, name, specialty }) => {
+      const newDoctor = { id, name, specialty };
+      doctors.push(newDoctor);
+      return newDoctor;
+    }
+  }
+};
+
+// Create server
+const server = new ApolloServer({ typeDefs, resolvers });
+
+// Start server
+server.listen(3000).then(({ url }) => {
+  console.log(`Server running at ${url}`);
+});
+-----------------------------------------------------------
+1)GraphQL schema in NestJS is created using code-first approach with decorators.
+
+2)Use @ObjectType() for response types and @InputType() for request inputs.
+
+3)Use @Field() to expose class properties in the GraphQL schema.
+
+4)Schema is auto-generated from these decorators (not from DB models).
+
+5)Enable it using GraphQLModule.forRoot({ autoSchemaFile: true }).
+
+6)Schema gets exposed automatically via /graphql endpoint.
+
+7)GraphQL itself validates required fields and data types only.
+
+8)It does NOT validate formats (email), lengths, or business rules.
+9)Use class-validator decorators like @IsEmail(), @Length() for proper validation.
+10)Enable validation in NestJS using app.useGlobalPipes(new ValidationPipe()).
+
+| Purpose                 | Tool                                  |
+| ----------------------- | ------------------------------------- |
+| Generate GraphQL schema | `@Field`, `@InputType`, `@ObjectType` |
+| Validate input data     | `class-validator`                     |
+| Basic type checking     | GraphQL itself                        |
+
+
+example:
+@Mutation(() => User)
+createUser(@Args('input') input: CreateUserInput) {
+  return this.userService.create(input);
+}
+
+2. class-validator → validation (optional but important)
+------------------------------
+@InputType()
+export class CreateUserInput {
+  @Field()
+  @Length(3, 20)
+  name: string;
+
+  @Field()
+  @IsEmail()
+  email: string;
+}
+
+✔ Generated GraphQL schema will look like:
+input CreateUserInput {
+  name: String!
+  email: String!
+}
+=====================================================================================
+Recommended Best Practices
+
+✔ Keep S3 bucket private
+✔ Save only the file URL or key in your DB
+✔ For security, provide getsigned URLs when FE requests images
+✔ Use Multer to handle file upload
+✔ Use AWS SDK v3 (latest, optional)
+
+STEP 3 — Save S3 File Key in Database
+=====================================
+After uploading image to S3 → store this in DB:
+
+{
+  "userId": "12",
+  "profileImageKey": "users/171122-image-123.png"
+}
+
+====================================================
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });  // saves file locally first
+
+OR
+
+const upload = multer({
+  dest: 'uploads/',
+  limits: {
+    fileSize: 1 * 1024 * 1024, // 1 MB
+  },
+    fileFilter: (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return cb(
+        new Error('Only JPG, JPEG, PNG files are allowed'),
+        false
+      );
+    }
+
+    cb(null, true); // ✅ accept file
+  },
+});
+
+const express = require('express');
+const router = express.Router();
+const fs = require('fs');
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+
+const s3 = new S3Client({
+  region: process.env.AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_KEY,
+    secretAccessKey: process.env.AWS_SECRET,
+  },
+});
+
+router.post('/upload', upload.single('file'), async (req, res) => {
+  try {
+    const fileStream = fs.createReadStream(req.file.path);
+
+    const params = {
+      Bucket: process.env.AWS_BUCKET,
+      Key: `uploads/${req.file.originalname}`,
+      Body: fileStream, // STREAM ✔
+    };
+
+    const result = await s3.send(new PutObjectCommand(params));
+
+    // Delete local file after upload
+    fs.unlinkSync(req.file.path);
+
+    res.json({
+      message: 'Uploaded',
+      s3Key: params.Key,
+      result,
+    });
+
+  } catch (err) {
+    console.error("Upload error:", err);
+    res.status(500).json({ error: 'Upload failed' });
+  }
+});
+
+module.exports = router;
+
+Explanation
+
+upload.single('file') → multer saves uploaded file to disk
+
+fs.createReadStream(req.file.path) → read file using stream
+
+Upload stream directly to S3
+
+Delete local file to save space
+
+
+
+====================================================
+
+Backend will:
+==============
+Read profileImageKey from DB
+
+Generate a Signed URL from S3
+
+
+Send Signed URL to FE
+
+===
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+Example Node.js / NestJS code:
+const command = new GetObjectCommand({
+  Bucket: process.env.S3_BUCKET,
+  Key: user.profileImageKey,
+});
+
+const signedUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
+========================================================================================
+EVENT-LOOP:---->
+
+
+When a request arrives, Node.js checks if the operation is blocking or non-blocking.
+If it is non-blocking (I/O), Node.js sends it to the OS/thread pool which is provided by Libuv library and does not wait.
+The event loop continues processing other incoming requests.
+When the I/O operation finishes, its callback is pushed to the event queue.
+The event loop picks it up when free and sends the response back to the client.
+
+=====================================================================================
+process.nextTick(): best example:
+
+process.nextTick runs after call stack clears, before anything else
+process.nextTick queue runs after Call stack becomes empty
+process.nextTick executed immediately after the Synchronous code 
+
+class Service extends EventEmitter {
+  constructor() {
+    super();
+    process.nextTick(() => {  // when this stmt encounter, its scheduled, but not execute,it will execute immediately after empty call stack 	
+      this.emit('ready');
+    });
+  }
+}
+
+const service = new Service(); // in call stack
+service.on('ready', () => {    // in call stack
+  console.log('Service is ready');
+});
+
+====================================
+
+
+process.nextTick() runs before the event loop continues; 
+setImmediate() runs on the next event loop phase after I/O.
+
+console.log("Start");
+
+process.nextTick(() => console.log("nextTick"));
+// event loop exmapel run read file   .its pole phose
+setImmediate(() => console.log("setImmediate"));// check phase
+
+console.log("End");
+================================================
+console.log("start-1");
+
+queueMicrotask(() => console.log("microtask-5"));  //it will execute in b/w promise and settimeout
+
+setTimeout(() => console.log("macrotask-6"), 0);
+process.nextTick(() => console.log("next-tick-3"));
+Promise.resolve().then(process.nextTick(() => console.log("promise-4")));
+console.log("end-2");
+
+
+Output:
+start-1
+end-2
+next-tick-3
+promise-4
+microtask-5
+macrotask-6
+
+=============================================================
+What is Debounce? (Simple Explanation)
+
+Debounce is a technique used to limit how often a function runs.
+
+👉 It ensures a function runs only after a specific time has passed without calling it again.
+
+So if you keep triggering the function repeatedly, debounce will RESET the timer and wait until you stop.
+
+=====================================================================
+Simple Real-life Scenario:
+
+Developer writes code for a new feature.
+
+Pushes code to GitHub.
+
+
+CI/CD pipeline runs:
+=======================
+Installs dependencies
+Runs tests
+Builds the app
+Deploys to staging
+
+QA tests the staging app.
+
+If everything is fine, CD deploys to production automatically.
+
+cd commands:
+  git pull
+      npm install
+      npm run build
+      pm2 restart my-app
+
+
+===============================
+pm2 start app.js:
+pM2 is a Process Manager for Node.js applications.
+
+PM2 is a tool used to run and manage Node.js applications in production.
+It keeps apps alive, supports auto-restart, logs, monitoring, and multi-CPU clustering.
+
+Start app using all CPUs:
+==========================
+pm2 start app.js -i max
+
+pm2 list
+
+pm2 restart app
+
+pm2 stop app
+
+
+pm2 
+
+========
+
+| Command                   | Mode           | CPU Usage | Performance | Use Case                      |
+| ------------------------- | -------------- | --------- | ----------- | ----------------------------- |
+| `pm2 start app.js`        | Single process | 1 core    | Lower       | Dev/testing or small apps     |
+| `pm2 start app.js -i max` | Cluster mode   | All cores | High        | Production, high-traffic apps |
+
+====================================
+
+const cron = require("node-cron");
+
+cron.schedule("0 6 * * *", () => {
+  console.log("Running task every day at 6:00 AM");
+  // your code here
+});
+
+
+Ultra-Simple Interview Definition:
+=================================
+setImmediate will run after the poll phase to be empty.(evnet loop run in poll phase)(set immediate run in check phase)
+setImmediate() schedules a callback to run immediately after the current event loop completes, 
+especially running earlier than setTimeout(0) inside I/O callbacks.
+
+fs.readFile('a.txt', ...); // I/O 1
+fs.readFile('b.txt', ...); // I/O 2
+
+setImmediate(() => console.log('immediate'));
+
+==========================
+6 phases:
+
+Timers → settimeout phase
+Pending →
+Idle/Prepare →
+Poll → event loop
+Check → setimmediatte
+Close →
+Repeat
+
+5️⃣ Event loop phases (important)
+
+Event loop has phases:
+
+1. Timers phase      ← setInterval, setTimeout
+2. I/O phase
+3. Idle phase
+4. Poll phase
+5. Check phase
+6. Close phase
+-------------------------------
+setInterval is not the event loop. It is a timer function that registers a callback in the timer queue,
+ and the event loop executes the callback at the specified interval.
+===========================
+
+error-first callbacks::
+======================= 
+ The Importance of Error-First Callbacks in Node.js
+Asynchronous programming is a fundamental aspect of Node.js development, 
+allowing developers to execute non-blocking I/O operations and improve the performance of their applications. 
+ 
+ However, handling errors in asynchronous programming can be a challenge, as errors can occur at any point in 
+ the process, making them difficult to track down and fix.
+
+This is where error-first callbacks come in. By passing an error object as the first argument in a callback function,
+ developers can catch errors as soon as they occur and handle them in a consistent and structured way. 
+ The error object contains information about the error, such as a description and a stack trace,
+
+ making it easier to debug and fix issues in the code.
+
+
+
+In fact, the Node.js community and best practices strongly encourage the use of error-first callbacks in asynchronous programming. 
+By adopting this technique, developers can improve the overall quality of their code, making it more robust and resilient to errors.
+
+--------------------------------------------------------------------------- 
+ the most useful Docker images:
+Ubuntu. This is one of the most downloaded Docker images in the industry. ...
+---------------------------------------------------------------
+
+Why Docker and Kubernetes are used?
+Developers use Docker to create and manipulate container images. 
+They use Kubernetes to manage multiple microservices at scale. 
+Each microservice is individually made up of multiple containers itself.
+-----------------------------------------------------------------------
+Singleton
+We can get a glimpse of the purpose of this design pattern from its name - SINGLEton.
+ We use this design pattern when we only want a single instance of a class. 
+ That means we cannot create multiple instances - just one. 
+ If there is no instance, a new one is created. 
+ If there is an existing instance, it will use that one.
+ 
+ example:
+ ---------
+ class Database {
+  private static instance: Database;
+
+  private constructor() {}
+
+  static getInstance() {
+    if (!Database.instance) {
+      Database.instance = new Database();
+    }
+    return Database.instance;
+  }
+}
+
+const db1 = Database.getInstance();
+const db2 = Database.getInstance();
+
+console.log(db1 === db2); // true
+---------------------------------------------------
+🔹 Dependency Injection (DI)
+---------------------------
+Dependency Injection is a design principle / pattern.
+
+It means passing dependencies from outside, instead of creating them inside a class.
+Promotes loose coupling and testability.
+
+Without DI (tight coupling):
+-----------------------------
+class UserService {
+  private db = new DatabaseService(); // hardcoded dependency
+}
+
+With DI (loose coupling):
+--------------------------
+class UserService {
+  constructor(private db: DatabaseService) {}
+}
+
+injecting DatabaseService to UserService
+
+----------------------------------------------------
+What is MVC pattern in Nodejs?
+-----------------------------
+Model-View-Controller(MVC) architecture for Node applications ...
+MVC is an acronym for Model-View-Controller. 
+It is a design pattern for software projects. 
+It is used majorly by Node developers 
+
+In Node.js we use MVC mainly in Express or NestJS backend applications to separate:
+
+database → Model
+
+request handling → Controller
+
+response/UI → View
+
+Why we use MVC in Node?
+
+✅ Separation of design and buisiness logic.
+✅ Easy unit testing
+✅ Multiple devs can work (FE/BE/DB)
+✅ Reusable code
+✅ Scalable structure
+
+What are the 3 types of design patterns in Nodejs?
+There are three types of design patterns: 
+Creational - the creation of the object instances. 
+Structural - the way the objects are designed. 
+Behavioural - how objects interact with each other.
+--------------------------------------------------
+spread operator:
+we can clone the object and array
+
+deepclone: we can do using structuredClone() function
+-------------------------------------------
+
+const ary = [1,3,4]
+const [a,,b] = ary;
+console.log(a,b)
+const cloneary = [...ary]
+cloneary.push(8)
+console.log(ary)
+console.log(cloneary)
+
+const obj = {name:"first",mobile:2}
+const { name} = obj
+console.log(name);
+const clonobj = {...obj}
+clonobj.job = "sw"
+console.log(obj)
+console.log(clonobj)
+
+-----------------------------------------------
+
+express nodejs:
+
+router = express.router;
+multiple middle ware ,can able to add before calling call back(req,res,next)=>{}
+router.route('/load').get(joivalidation,TokenHandler.verify,1,2,3, AclController.loadAcl);
+
+loadAcl = (req:express.Request,res:express.Response,next:express.NextFunction)=>{
+   
+      let res = service.getData(req.query.id) 
+   res.json({
+   Name:"name"
+   Imageurl:"url"
+   Author:"Author"
+   pages:"pages"
+   price:"price"
+   })
+
+}
+
+router.route(/url:id).update("/update",(req:express.Request,res:express.Response,next:express.NextFunction)=>{
+
+   let res = service.update(req.query.id) 
+   res.json({
+   Name:"name"
+   Imageurl:"url"
+   Author:"Author"
+   pages:"pages"
+   price:"price"
+   })
+
+
+})
+
+router.route(/url:id).delete("delete",(req:ExpressRequest,res:ExpressResponse,next:NextFunction)=>{
+ let res = service.deletedata(req.query.id) 
+  res.json({
+   data: deletedSuccesfull
+  })
+})
+
+
+
+
+----------------------------------------------------------------
+
+1)Hosting is javascripts default behavior of moving all declarations to the to the top.
+
+Variables defined with let and const are hoisted to the top of the block, but not initialized.
+-----------------------------------------------
+call back function:A JavaScript callback is a function which is to be executed after another function has finished execution. 
+A more formal definition would be - Any function that is passed as an argument to another function so that 
+it can be executed in that other function is called as a callback function
+----------------------------------------------------------
+jwt- disadvantages:
+
+The overall size of a JWT is quite more than that of a normal session token, which makes it longer whenever more data is added to it.
+So, if you’re adding more information in the token, it will impact the overall loading speed and thus hamper user experience.
+🔹 2. Session-Based Authentication Flow
+1. User Login
+
+2. Backend creates SESSION
+
+Server:
+verifies user
+creates session object in server memory / DB
+generates session ID
+
+Example (Express):
+
+req.session.user = {
+  id: user.id,
+  name: user.name
+};
+
+3. Server sends COOKIE automatically
+
+Response header:
+Set-Cookie: connect.sid=abcd1234; HttpOnly; Secure
+
+🔥 Key Difference
+JWT							Session
+Stored in localStorage  	Stored in browser cookie
+Server is stateless   	    Server keeps session
+Token contains data			Session ID only reference
+Hard to logout				Easy to logout
+More XSS risk				More CSRF risk
+
+Aspect	    JWT	  			Session
+Stealable	Yes				Yes
+Stored		localStorage	HttpOnly cookie
+XSS risk	HIGH			LOW
+CSRF risk	LOW			    HIGH (needs SameSite)
+
+
+👉 httpOnly: true means:
+
+“This cookie CANNOT be read or modified by JavaScript in the browser.”
+
+It can be used only by the browser → HTTP requests → server.
+
+
+  const app = await NestFactory.create(AppModule);
+  // 1. SESSION SETUP
+  app.use(
+    session({
+      secret: 'MY_SECRET_KEY',
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,  cookie CANNOT be read or modified by JavaScript in the browser
+        secure: false,      // make true in HTTPS
+        maxAge: 15 * 60 * 1000, // 15 minutes
+        sameSite: 'lax',
+      },
+    }),
+  );
+
+
+
+2. You must explicitly add meta
+During login YOU write:
+req.session.meta = {
+   ip: req.ip,
+   ua: req.headers['user-agent'],
+   loginTime: Date.now()
+};
+ 
+then each time check, meta is not shared with front end browser,only session id shared. 
+
+Framework will NOT do this.
+
+3. You must also write VALIDATION
+function sessionGuard(req,res,next){
+
+  const meta = req.session.meta;
+
+  if(!meta) return res.status(401);
+
+  if(meta.ip !== req.ip)
+      return res.status(403);
+
+  if(meta.ua !== req.headers['user-agent'])
+      return res.status(403);
+
+  next();
+}
+================================================================
+
+Data Expiry
+token sends with every subsequent request, it will send the string which is used to identify the user-id on the server.
+
+Cookies have an expiry date.
+ You can set it to a very far away date, but it still expires.
+ On the other hand, data in the local storage does not expire and 
+ will be available any time the user opens your website.
+ The only way to clear local storage is either manually with code or 
+ if the user clears their browser storage manually
+
+Observables	
+Emit multiple values over a period of time.	
+Are lazy: they’re not executed until we subscribe to them using the subscribe() method.	
+Have subscriptions that are cancellable using the unsubscribe() method, which stops the listener from receiving further values.
+
+Provide the map for forEach, filter, reduce, retry, and retryWhen operators.
+Obs.pipe(map(value) => value * 2);	
+Deliver errors to the subscribers.	
+
+
+Promises:
+Emit a single value at a time.
+Are not lazy: execute immediately after creation.
+	Are not cancellable.
+	Don’t provide any operations.
+	Push errors to the child promises.
+	
+------------------------------------------------------------------------------------------------------------------------
+@UsePipes(new ValidationPipe({
+  whitelist: true, //Removes unknown fields	Prevents attackers sending unwanted fields
+      transform: true,
+      forbidNonWhitelisted: true,
+
+})) is a NestJS decorator used to validate and clean incoming request data before it
+ reaches your controller method.
+
+Option	Meaning	Benefit
+whitelist: true	Removes unknown fields	Prevents attackers sending unwanted fields
+transform: true	Converts types automatically	No manual parsing, cleaner code
+ValidationPipe	Validates DTO fields	No manual validation
+
+import { InputType, Field } from '@nestjs/graphql // its graphql validation
+import { IsEmail, IsString, MinLength } from 'class-validator';//  its 
+
+@InputType()
+export class LoginDto {
+
+  @Field()
+  @IsEmail()
+  email: string;
+
+  @Field()
+  @IsString()
+  @MinLength(6)
+  password: string;
+}
+
+---------------------------------------------------------------------------------------------------------
+Nest (NestJS) is a Node.js framework for building efficient and scalable server-side applications and its built on the top of Express 
+and Typescript. It was developed by Kamil Mysliwiec and 
+
+Support for multiple DataBases, use of Typescript (less error prone app) and main feature that NestJS gives is it's Modular Structure.
+
+The module is responsible for organizing the application. A NestJS application has at least one Root Module which is the starting point
+ that NestJs uses to build application Graph.
+
+The main components of a NestJS application are the controller, service, and module
+
+
+In NestJs, Middlewares are functions that are executed before any route handler.
+
+- Client (Http Request) -> Middlewares -> Route Handler
+which means that each request will be first served by Middleware and if it meets the specific criteria then only it'll be executed by 
+route handler.
+
+What is the entry file of NestJs application?
+main.ts is the file which uses the core NestFactory class to create a Nest application instance.
+
+
+What are the two supported platforms by NestJs?
+1. platform-express (a.k.a NestExpressApplication) which is used by default as @nestjs/platform-express package
+
+
+2. platform-fastify (a.k.a NestFastifyApplication)
+----------------------------------------------------------------------------------------
+role.decorator.ts
+
+const Role = (...roles) => SetMetadata('roles',roles)
+
+@Role('firstRole','secondRole')
+
+
+class roleGuard implements canActive{
+  constructor(reflector:Reflector){}
+  
+  canActive(econtext:ExcutionContext){
+  
+    const readDatafromRoleDecorator = reflector.get('roles',context.getHandler())
+  
+  }
+
+}
+--------------------------------------------------------------
+
+What is a circular dependency?
+
+You have two services that depend on each other:
+
+AService → needs → BService
+BService → needs → AService
+
+@Inject(forwardRef(() => TeamService)) is used in NestJS to solve circular dependency
+
+example:
+
+@Injectable()
+export class TeamService {
+  constructor(
+    @Inject(forwardRef(() => ProjectService))
+    private projectService: ProjectService,
+  ) {}
+}
+
+
+@Injectable()
+export class ProjectService {
+  constructor(
+    @Inject(forwardRef(() => TeamService))
+    private teamService: TeamService,
+  ) {}
+}
+
+Also required in Modules
+
+In TeamModule:
+
+
+@Module({
+  imports: [forwardRef(() => ProjectModule)],
+  providers: [TeamService],
+  exports: [TeamService],
+})
+export class TeamModule {}
+
+
+In ProjectModule:
+
+@Module({
+  imports: [forwardRef(() => TeamModule)],
+  providers: [ProjectService],
+  exports: [ProjectService],
+})
+export class ProjectModule {}
+
+🎉 Summary
+
+@Inject(forwardRef(() => TeamService)) is used when:
+
+✔ Two services depend on each other
+✔ NestJS cannot determine creation order
+✔ forwardRef() tells Nest to resolve later
+✔ Solves circular dependency errors
+
+2. What “lazily” means in this context
+👉 Lazily = “Don’t create it now, create it only when actually needed.”
+
+Instead of:
+“Give me TeamService immediately”
+we say:
+“Just remember how to get TeamService,
+create it later when both are ready.”
+----------------------------------------------------------
+nestjs  exception Handling:
+
+1. What is an Exception Filter?
+
+In NestJS, an Exception Filter:
+
+Catches errors thrown from controllers/services
+
+Formats the response
+
+Allows you to send custom error structure instead of default Nest response.
+------------
+Nest comes with a BUILT-IN EXCEPTIONS layer which is responsible for processing all unhandled exceptions across an application.
+ When an exception is not handled by your application code, it is caught by this layer,
+ which then automatically sends an appropriate user-friendly response.	
+ 
+ two ways we can send exceptions:
+ throw new HttpException('Not found',HttpStatus.NOT_FOUND);
+ or
+ throw new HttpException(
+ {status:HttpStatus.Not_FOUND,error:"Invalid Credentails"},
+ HttpStatus.NOT_FOUND
+ )
+ ---------
+ 
+ @Controller('users')
+@UseFilters(new HttpExceptionFilter())   // 👈 filter applied here han
+export class UserController {
+
+  @Get()
+  getUsers() {
+    throw new HttpException(
+      'Users not found',
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}
+-----------------------
+NestJS does not require next() for error handling because it uses built-in exception filters that automatically catch 
+thrown exceptions and convert them into HTTP responses.
+
+ 
+ @Catch(HttpException)
+export class HttpExceptionFilter implements ExceptionFilter{
+ catch(exception: HttpException, host:ArgumentsHost){
+     const ctx = host.switchToHttp();
+     const response = ctx.getResponse<Response>();
+     const request = ctx.getRequest<Request>();
+     const status = exception.getStatus();
+    
+     console.log(",,",exception)
+     response
+         .status(status)
+         .json({
+             statusCode: status,
+             timeStamp: new Date().toISOString(),
+             //any thing you can add in wrr response
+             path:request.url,
+         })
+
+ }
+}
+
+
+9️⃣ Global Filter (Best Practice for Real Projects)
+📁 main.ts
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.useGlobalFilters(new HttpExceptionFilter());
+  await app.listen(3000);
+}
+
+
+📌 Now no need to add @UseFilters() anywhere
+
+🔑 Key Interview Points
+
+@Catch(HttpException) → catches only HTTP exceptions
+
+Works after exception is thrown
+
+Can be applied:
+
+method
+
+controller
+
+global
+
+Cleaner & consistent API error responses
+============  =====================  ==================  ==================================
+ 
+ https://github.com/Jon-Peppinck/linkedin-clone/blob/main/api/src/auth/services/auth.service.ts:
+ 
+ Authentication and authorization must be implemented in GUARDS,
+not interceptors, because:
+
+Guards run before interceptors
+
+Guards return boolean
+
+Designed for access control
+
+Interceptors are for transformation
+
+
+Real Flow Order
+1. Middleware
+ . UsePipes()
+2. Guard  ← AUTH HERE
+3. Interceptor (before)
+4. Controller
+5. Interceptor (after)
+6. Filter (if error)
+
+
+Final Flow (with correlationId)
+Request →
+Middleware (create correlationId)
+   ↓
+Guard (auth + log ID)
+   ↓
+Interceptor BEFORE (log ID here)
+   ↓
+Controller (business logic)
+   ↓
+Interceptor AFTER (time + ID)
+   ↓
+Filter (if error → include ID)
+
+out-put:
+[Middleware] CorrelationId: abc-123
+[Guard] abc-123
+[Interceptor BEFORE] abc-123
+[Controller] abc-123
+[Interceptor AFTER] abc-123 - 12ms
+
+ --------------------------------------------------------
+ @Controller()
+@UseInterceptors(CustomInterceptors)
+export class AppController {}
+---------------------------------------------------------------
+ import { CallHandler, ExecutionContext, NestInterceptor } from '@nestjs/common';
+import { map, Observable } from 'rxjs';
+import { User } from 'src/app.service';
+
+export class CustomInterceptors implements NestInterceptor {
+ intercept(context: ExecutionContext, handler: CallHandler): Observable<any> {
+ 
+   console.log('Before...');
+    const req = context.switchToHttp().getRequest();
+   const method = req.method;
+   const url = req.url;
+   console.log(`Method: ${method}, URL: ${url}`);
+   
+   
+   return handler.handle().pipe(
+     map((data) =>
+       data.map((item: User) => {
+         console.log('After....');
+         const res = {
+           ...item,
+           fi rstName: item.first_name,
+           lastName: item.last_name,
+         };
+         delete res.first_name, delete res.last_name;
+         return res;
+       }),
+     ),
+   );
+   
+    OR
+	
+	 return next.handle().pipe(
+      tap(() =>
+        console.log(
+          `[Interceptor AFTER] ${req.correlationId} - ${Date.now() - now}ms`,
+        ),
+      ),
+    );
+ }
+}
+
+or
+ 
+ ------------------------------------------------------
+ Node.js works on the single-threaded model to ensure that there is support for asynchronous processing. 
+ ------------------------------------------------------
+
+ NODEJS MIDDLEWARE:
+ If the current middleware function does not end the request-response cycle, 
+ it must call next() to pass control to the next middleware function. Otherwise,
+ the request will be left hanging.
+ 
+ Types of express middleware:
+ 
+Application level middleware app.use
+Router level middleware router.use
+Built-in middleware express.static,express.json,express.urlencoded
+Error handling middleware app.use(err,req,res,next)
+Thirdparty middleware bodyparser,cookieparser
+
+---------------------------------------------------
+An Arrow function is also called as 'fat arrow' function. We cannot use them as constructors.
+---------------------------------------------------
+Node.js is asynchronous and event-driven. All API?s of Node.js library are non-blocking, and
+
+ its server doesn't wait for an API to return data. 
+It moves to the next API after calling it, and
+ a notification mechanism of Events of Node.js responds to the server from the previous API call.
+
+Node.js is very fast because it builds on Google Chrome?s V8 JavaScript engine. Its library is very fast in code execution.
+Node.js is single threaded but highly scalable.
+Node.js provides a facility of no buffering. Its application never buffers any data. It outputs the data in chunks.
+
+-----------------------------------------------------------
+
+Node.js is used for accessing or performing any non-blocking operation of any operating system.
+
+-----------------------------------------------------------
+ 
+ What is event-driven programming in Node.js?
+In Node.js, event-driven programming means as soon as Node starts its server, it initiates its variables, declares functions and then waits for an 
+event to occur. It is one of the reasons why Node.js is pretty fast compared to other similar technologies. 
+
+---------------------------------------------------------------------------
+45) What is the difference between events and callbacks in Node.js?
+Although, Events and Callbacks look similar the differences lies in the fact that callback functions are called when an asynchronous
+ function returns its result 
+whereas event handling works on the observer pattern. 
+Whenever an event gets fired, its listener function starts executing. 
+EventEmitter class which is used to bind events and event listeners.
+------------------------------------------------------------------------------
+
+Node Serverless is where Node programmers can develop and run apps without managing and setting up physical servers
+ at the infrastructure.
+ The advanced and modernized method ensures that Node developers focus only on writing and running code.
+ Unlike traditional Node
+
+-----------------------------------------------------------------------------------
+example program file concept:
+
+const upload = multer({ dest: "uploads/" });
+
+app.post("/upload", upload.single("file"), (req, res) => {
+  const readStream = fs.createReadStream(req.file.path);
+  const writeStream = fs.createWriteStream("./src/test.txt");
+
+  readStream.pipe(writeStream);
+
+  writeStream.on("finish", () => res.send("Done"));
+});
+
+oR
+
+
+
+----------------
+
+import express from "express";
+import fs from "fs";
+
+const app = express();
+
+app.post("/upload", (req, res) => {
+  const writeStream = fs.createWriteStream("./src/test.txt");
+
+  req.pipe(writeStream); // directly pipe request body to a file
+
+  writeStream.on("finish", () => {
+    res.send("File saved");
+  });
+
+  writeStream.on("error", (err) => {
+    console.error(err);
+    res.status(500).send("Error writing file");
+  });
+});
+
+app.listen(3000, () => console.log("server started"));
+
+
+-----------------------------------------------------------------------------------
+
+azureblob client:
+
+@Controller()
+export class AppController {
+  constructor(private readonly appService: AppService) {}
+ 
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('myfile'))
+  async upload(@UploadedFile() file: Express.Multer.File):Promise<string>{
+    await this.appService.upload(file);
+    return "uploaded";
+  }
+}
+
+-------------------------
+
+import { BlobServiceClient, BlockBlobClient } from '@azure/storage-blob';
+
+azureConnection = "DefaultEndpointsProtocol=https;AccountName=naveenazurestore;AccountKey=NLNxbk2ElnaMaUucTLt1zQDU1eOznjYUmCaiIeJB6O+934iedXSmss+r5gDePmZE6y99X8zZ8AItA==;EndpointSuffix=core.windows.net";
+
+  containerName = "upload-file";
+
+getBlobClient(imageName:string):BlockBlobClient{
+    const blobClientService = BlobServiceClient.fromConnectionString(this.azureConnection);
+    const containerClient = blobClientService.getContainerClient(this.containerName);
+    const blobClient = containerClient.getBlockBlobClient(imageName);
+    return blobClient;
+  }
+
+async getfileStream(fileName: string){
+  const blobClient = this.getBlobClient(fileName);
+  var blobDownloaded = await blobClient.download();
+  return blobDownloaded.readableStreamBody;
+}
+
+async upload(file:Express.Multer.File){
+    const blobClient = this.getBlobClient(file.originalname);
+    await blobClient.uploadData(file.buffer);
+  }
+---------------
+
+ @Get('read-image')
+  @Header('Content-Type','image/webp')
+  async readImage(@Res() res,@Query('filename') filename){
+    const file = await this.appService.getfileStream(filename);
+    return file.pipe(res);
+  }
+}
+
+@Get('download-image')
+@Header('Content-Type','image/webp')
+@Header('Content-Disposition', 'attachment; filename=test.webp')
+async downloadImage(@Res() res,@Query('filename') filename){
+    const file = await this.appService.getfileStream(filename);
+    return file.pipe(res);
+}
+
+async getfileStream(fileName: string){
+  const blobClient = this.getBlobClient(fileName);
+  var blobDownloaded = await blobClient.download();
+  return blobDownloaded.readableStreamBody;
+}
+
+
+async delete(filename: string){
+ const blobClient = this.getBlobClient(filename);
+ await blobClient.deleteIfExists();
+}
+--------------------------------------------------------------------------------------------------
+Pipes in Node.js
+we can transfer data from one file to the other using pipes.
+var fs = require("fs");
+var readStream = fs.createReadStream("D://datainput.txt");
+var writeStream = fs.createWriteStream("D://dataOutput.txt");
+readStream.pipe(writeStream);
+
+---------------------------------------------------------------------------
+In Node.js, spawn () launches a new process with the available set of commands.
+ This doesn’t generate a new V8 instance only a single copy of the node module is active on the processor.
+ This method can be used when your child process returns a large amount of data to the node.
+ 
+fork:
+ With n fork statements, there are always 2^n – 1 child processes
+On the other hand, fork () is a particular case of spawn () which generates a new V8 engines instance. Through this method, 
+multiple workers run on a single node code base for multiple tasks.
+
+
+Feature	spawn()	fork():
+spawn() :Purpose	Run ANY system command	,Any executable (bash, python, java...)
+fork() : Run another Node.js file,Only Node.js files
+
+-------------------------------------------------------------
+
+Why security of HTTP headers are important ?
+Sometimes developers ignore the HTTP headers. Since HTTP headers can leak sensitive information about the application, therefore,
+ it is important to use the headers in a secure way.
+
+how Helmet.js disables the X-Powered-By header
+
+---------------------------------------------------------------
+streams:https://www.tutorialspoint.com/nodejs/nodejs_streams.htm
+
+Readable − Stream which is used for read operation.
+
+Writable − Stream which is used for write operation.
+
+Duplex − Stream which can be used for both read and write operation.
+
+Transform − A type of duplex stream where the output is computed based on input.
+
+Each type of Stream is an EventEmitter instance and throws several events at different instance of times.
+
+data − This event is fired when there is data is available to read.
+
+end − This event is fired when there is no more data to read.
+
+error − This event is fired when there is any error receiving or writing data.
+
+finish − This event is fired when all the data has been flushed to underlying system.
+
+var fs = require("fs");
+var data = '';
+
+// Create a readable stream
+var readerStream = fs.createReadStream('input.txt');
+
+// Set the encoding to be utf8. 
+readerStream.setEncoding('UTF8');
+
+// Handle stream events --> data, end, and error
+readerStream.on('data', function(chunk) {
+   data += chunk;
+});
+
+readerStream.on('end',function() {
+   console.log(data);
+});
+
+readerStream.on('error', function(err) {
+   console.log(err.stack);
+});
+
+console.log("Program Ended");
+------------------------------------------------------------------------------------------------
+var fs = require("fs");
+var data = 'Simply Easy Learning';
+
+// Create a writable stream
+var writerStream = fs.createWriteStream('output.txt');
+
+// Write the data to stream with encoding to be utf8
+writerStream.write(data,'UTF8');
+
+// Mark the end of file
+writerStream.end();
+
+// Handle stream events --> finish, and error
+writerStream.on('finish', function() {
+   console.log("Write completed.");
+});
+
+writerStream.on('error', function(err) {
+   console.log(err.stack);
+});
+
+console.log("Program Ended");
+
+
+------------------------------------------------------------------
+
+https://www.freecodecamp.org/news/the-difference-between-arrow-functions-and-normal-functions/ 
+arrow function :
+
+1) arguments array obj is availble normal function but not in arrow funtion
+
+2) "this" is availble in normal function but not in arrow function
+
+example:
+const obj = {
+  name: 'deeecode',
+  age: 200,
+  print: function() {
+    console.log(this) // the this is not availble in arrow function
+  }
+}
+
+obj.print()
+
+
+diff between normal function and arrow function
+
+Since regular functions are constructible, they can be called using the 'new' keyword. However, the arrow functions are only 'callable' 
+and not constructible.
+Thus, we will get a run-time error on trying to construct a non-constructible arrow function using the new keyword.
+
+----------------------------------------------------------
+
+typescript "type" concept:
+
+type User = {
+  name: string;
+  age: number;
+};
+
+function isAdult(user: User): boolean {
+  return user.age >= 18;
+}
+
+const justine: User = {
+  name: 'Justine',
+  age: 23,
+};
+
+const isJustineAnAdult: boolean = isAdult(justine);
+
+--------------------------------------------------------------------------------
+Object.create():
+
+The Object.create() method is used to create a new object and link it to the prototype of an existing object.
+
+Object.entries() :  creates a nested array of the key/value pairs of an object.
+
+Object.assign({},obj) is used to copy values from one object to another.
+
+We can create two objects, and merge them with Object.assign().
+example: 
+const name = {
+    firstName: 'Philip',
+    lastName: 'Fry'
+};
+
+// Initialize another object
+const details = {
+    job: 'Delivery Boy',
+    employer: 'Planet Express'
+};
+
+// Merge the objects
+const character = Object.assign(name, details);
+
+console.log(character);
+
+Object.freeze() :
+
+prevents modification to properties and values of an object, and prevents properties from being added or removed from an object.
+
+Object.seal() : prevents new properties from being added to an object, but allows the modification of existing properties.
+
+------------------------------------------------------------------------------------
+✅ Answer:
+
+Because of event loop + microtask queue
+
+await pauses function
+JS runs next available code
+When promise resolves → resumes later
+So execution interleaves
+🧠 Simple analogy
+
+Think like:
+
+fun1 says: "wait, I’ll come back"
+JS: "ok, let me run fun2 now"
+Then promises resolve → both take turns
+
+They are separate, but execution is interleaved by the event loop
+
+const fun1 = async ()=>{
+ console.log("a")
+ await  Promise.resolve("fun1").then(()=>{ console.log("promise1")})
+ console.log("e")
+   await Promise.resolve("fun4").then(()=>{ console.log("promise3")})
+    await Promise.resolve("fun4").then(()=>{ console.log("promise5")})
+ 
+}
+
+const fun2 = async ()=>{
+  console.log("n")
+  await Promise.resolve("fun2").then(()=>{ console.log("promise2")})
+   console.log("f")
+  await Promise.resolve("fun3").then(()=>{ console.log("promise4")})
+   await Promise.resolve("fun4").then(()=>{ console.log("promise6")})
+    console.log("c")
+     console.log("d")
+}
+
+fun1();
+fun2()
+-------------------------------------------------------------
+
+
+
+-----------------------------------------------------------------
+
+What is called Variable typing in Javascript?
+Variable typing is used to assign a number to a variable. The same variable can be assigned to a string.
+
+-----------------------------------------------------------------------------------------
+
+Assert:
+ The assert() method tests if a given expression is true or not.
+
+ assert.equal(value1, value2, errormessage);
+ assert.deepEqual(value1, value2, errormessage); // compare the parent and child of two objects
+ 
+ ------------------------------------------------------------------------------
+ 
+ class Foo {}
+console.log(typeof Foo); // function
+
+--------------------------------------------------------------
+
+solid principles :
+------------------
+
+s: single responsibility principles
+  
+if there are two diffren department, should maintain diffrent classes
+
+o: Open close principles
+
+should not add any role in statically in array of roles ,
+use addfunction to add roles in array
+
+l: liskov substitution prinicples:
+
+should child class  extend with corresponding parent class 
+
+ animal
+   eat
+ bird
+   fly
+ 
+ 
+ dog extends animal 
+ 
+
+ dof but not exteds bird because its cant fly
+
+
+
+i: Interface segregation principle
+
+implemeneted class can used take implement relevant methods 
+
+
+sub class should implement interface methods,
+those methods should be relevant only
+
+d: Dependency inversion principle
+
+should nt change the original class 
+examle : to make payment we have two function in one class
+
+even if we do diffent type of company payments also ,
+we have to write logic without changing the original class.
+payments type should be dynamic
+
+
+-----------------------------------------------------------------
+
+REPL: Nodejs terminal
+
+Read − Reads user's input, parses the input into JavaScript data-structure, and stores in memory.
+
+Eval − Takes and evaluates the data structure.
+
+Print − Prints the result.
+
+Loop − Loops the above command until the user presses ctrl-c twice.
+--------------------------------------------------------------------------
+
+Every piece of data sent to the computer is first converted to binary by a microprocessor
+ before processing and outputting the result
+ 
+The buffer class in Node.js
+Node.js servers most often need to read and write to the filesystem and, of course, files are stored in binaries. 
+Node.js also deals with TCP streams, which secure connections to receivers before sending binary data in small chunks.
+
+Streams of data being sent to the receiver need to be stored somewhere until the receiver is ready to take in more chunks of data for processing. 
+This is where the Node.js buffer class comes into play. It handles and stores binary data outside of the V8 engine.
+
+methods:
+Buffer.alloc() method creates a new buffer of any size.
+The Buffer.write() method writes a string to the buffer,  
+
+const buf = Buffer.alloc(100); // Creating a new Buffer
+const len = buf.write("Hello world!"); // Writing to the Buffer
+
+The buffer.from() method enables you to create a new buffer from any object, like strings, buffer, arrays, and ArrayBuffer(). 
+All you have to do is specify the object you want to create a buffer from.
+=====================================================================================================
+TCP is a network protocol that:
+------------------------------
+Creates a reliable connection between two systems
+Ensures data is delivered correctly and in order
+Handles retries if data is lost
+
+👉 Example: When you open a website, TCP makes sure all data arrives properly.
+
+
+
+--------------------------------------
+
+git 
+
+To retrieve the repo: get clone url
+To pull latest code: git pull origin branchname
+To push latest code : git push origin branchname
+
+
+steps to merge:
+
+1) git add .
+2) git commit -m "addednewcode"
+3) git checkout mainbranch
+4) git pull origin mainbranch
+5) git checkout ownbranch
+6) git merge mainbranch
+7) git push origin ownbranch
+
+how to go specifif commit
+// to move to the specific commit
+
+// to rollback to clone the code
+git reset --hard c14809faf
+-------------------------------------------------------------------
+package-lock:
+-------------
+The purpose of package-lock. json is to ensure that the same dependencies are installed consistently across different environments, 
+such as development and production environments. It also helps to prevent issues with installing different package versions, which can lead to
+ conflicts and errors
+
+---------------------------------------------------------------
+https://www.freecodecamp.org/news/node-js-streams-everything-you-need-to-know-c9141306be93/
+
+streams:
+
+What exactly are streams?
+Streams are collections of data — just like arrays or strings. The difference is that streams might not be available all at once, and 
+they don’t have to fit in memory. 
+This makes streams really powerful when working with large amounts of data, or 
+data that’s coming from an external source one chunk at a time.
+
+example 1:
+----------
+Running the script above generates a file that’s about ~400 MB
+const fs = require('fs');
+const server = require('http').createServer();
+
+server.on('request', (req, res) => {
+  fs.readFile('./big.file', (err, data) => {
+    if (err) throw err;
+  
+    res.end(data);
+  });
+});
+
+server.listen(8000);
+
+readFile result: Wow — the memory consumption jumped to 434.8 MB.
+----------------
+
+Example 2:
+createReadStream:
+-----------------
+
+We basically put the whole big.file content in memory before we wrote it out to the response object. This is very inefficient. 
+
+const fs = require('fs');
+const server = require('http').createServer();
+
+server.on('request', (req, res) => {
+  const src = fs.createReadStream('./big.file');
+  src.pipe(res);
+});
+
+server.listen(8000);
+
+When a client asks for that big file, we stream it one chunk at a time, which means we don’t buffer it in memory at all. 
+The memory usage grew by about 25 MB and that’s it.
+
+If you try to serve that file using fs.readFile, you simply can’t, by default (you can change the limits). 
+But with fs.createReadStream, there is no problem at all streaming 2 GB of data to the requester, and best of all,
+the process memory usage will roughly be the same.
+
+read data from mongodb and send it as output as a stream:
+-----------------------------------------------------------
+
+ const transformData = new Transform({objectMode:true});
+    transformData.isWritten = false;
+
+    transformData._transform = function(chunk,encoding,callback){
+       if(!this.isWritten){
+        this.isWritten = true;
+        //converting to string from json stream of chunk
+        callback(null,'[' + JSON.stringify(chunk))
+       }else{
+        callback(null,',' + JSON.stringify(chunk))
+       }
+    }
+
+    transformData._flush = function(callback){
+        callback(null,']')
+    }
+    console.log("empdata",req.body)
+    const employees =await employeeModel.find().cursor().pipe(transformData);
+	
+
+    /**  
+     * pipe have argument mustbe string or instance of buffer or else getting error
+     * to convert response as string we should use Transform from stream 
+    */ 
+    employees.pipe(res)
+-----------------------------------------------------------------------------------------------
+cluster
+=======
+When you run a Node.js program on a system with multiple CPUs, it creates a process that uses only a single CPU to execute by default.
+
+
+ That can result in a single process getting overwhelmed if it receives too many requests, which can slow down the performance.
+ 
+ As a solution, Node.js introduced the cluster module, which creates multiple copies of the same application on the same machine and 
+ has them running at  the same time. 
+ 
+ It also comes with a load balancer :that evenly distributes the load among the processes using the round-robin algorithm. 
+ If a single instance crashes, users can be served by the remaining processes that are still running. 
+ The application’s performance significantly improves because the load is shared among multiple processes evenly,
+ preventing a single instance from being overwhelmed.';'tg'
+ dss'
+ 
+ Clusters of Node.js processes can be used to run multiple instances of Node.js that can distribute workloads among their application threads.
+ 
+    const express = require("express");
+	const cluster = require("cluster");
+	const os = require('os')
+	const app = express();
+
+    const numCpu = os.cpus().length;
+
+	app.get("/",(req,res)=>{
+		for(let i=0;i < 1e8;i++){
+		 // run long running task
+		} 
+		res.send(`ok....${process.pid}`); 
+		//cluster.worker.kill() //current worker kill    
+	})
+
+		if(cluster.isMaster){
+			for(let i=0;i<numCpu;i++){
+			  cluster.fork();
+			}
+			cluster.on('exit',(worker,code,signal)=>{
+				console.log(`worker ${worker.process.pid} is died`)
+				cluster.fork();
+			})
+		}else{
+			app.listen(3000,()=>{ console.log(`3000 ${process.pid} port has started`)})
+		}
+=======================================================		
+Simple Rule:
+
+Task	      Use
+Many users	  Cluster
+Heavy calc	  Worker
+=======================================================
+1. child_process.fork():
+=========================
+When you use child_process.fork(), Node.js creates a completely new process with its own memory space and PID. 
+Isolation: If a forked process crashes, it does not affect the main process.
+Cost: It is "expensive" because it replicates the entire Node.js environment (V8, libuv, etc.), consuming about 30MB+ per process.
+
+2. worker_threads:
+=================
+The worker_threads module allows you to run multiple threads inside a single Node.js process. 
+Shared Memory:   Workers can share memory using SharedArrayBuffer, making it much faster to pass large amounts of data.
+Efficiency:      It uses significantly fewer resources than forking because it doesn't spin up a full new process.
+Risk:            A crash or memory leak in a worker thread can potentially destabilize the entire process if not handled correctly.
+Best Use Case:   CPU-intensive math, image/video processing, or encryption. 
+
+		
+=========================================================
+Concept	Analogy:
+=================
+spawn		open any app on PC
+fork		open another Node app
+cluster		open 4 copies of same app ( no limit for process )
+worker		extra workers in same office( no limit for workers threads)
+		
+----------------------------------------------------------------------------------------------------------------------
+
+Node.js is single-threaded by default. To utilize multiple CPU cores, we use worker_threads for multithreading, fork for creating child processes,
+-------------------------------------- 
+cluster for scaling HTTP servers across cores, and PM2 as a production process manager which internally uses cluster to provide load balancing,
+ auto restart, and monitoring.
+ ====================================
+ Main thread:
+=============
+let x = 10;
+
+Worker thread:
+
+let x = 20;
+
+These do NOT conflict because each isolate has separate heap.
+=============================================================
+v8 instace:
+A V8 instance is the complete JavaScript engine running inside a Node.js process, while a V8 isolate is an independent 
+execution environment within a V8 instance. 
+fork creates a new V8 instance because it creates a new process, 
+whereas worker_threads create new V8 isolates within the same V8 instance.
+
+
+Key difference summary
+Feature				worker_threads		fork				cluster
+CPU usage			Multiple cores		Multiple cores		Multiple cores
+Unit				Thread				Process				Process
+Memory				Shared possible		Separate			Separate
+Best for			CPU tasks			Independent tasks	Web servers
+                    v8 isolate 			v8 instacne			v8 instacne
+					eventloop			eventloop			eventloop	
+
+-----------------------------------------------------------------------------------------------------------------------
+ LOADTEST package : to generate traffic to test the performance of application
+ ----------------
+ loadtest -n 1200 -c 200 -k http://localhost:3000/heavy
+ 
+ The -n option accepts the number of requests the package should send, which is 1200 requests here.
+ The -c option accepts the number of requests that should be sent simultaneously to the server. 
+ 
+ -------------------------------------------------------
+ promise.all : result will fail if any one promise fail
+ promise.allSettled : will get all the result include fail also 
+ promise.any : It returns the first fulfilled (successful) promise only.
+    ✔ Returns first fulfilled value
+	❌ Ignores rejected promises
+	❗ If all promises fail, then it throws an AggregateError
+ 
+ promise.race:  return single promise which fullfilss first(First success OR failure)
+ 
+ ---------------------------------------------------------
+ differenece Comparison Table between POST and PUT Request
+ 
+ PUT Request is idempotent, ensuring that if we send the same data several times on the server, it will be counted as one request.
+ 
+ PUT requests can be cached.
+ 
+ POST Request is not idempotent, ensuring the browser will warn us if we send a post request twice. 
+
+ POST requests cannot be cached. 
+ 
+ When caching is enabled, the data is retrieved from the browserCache instead of from the business object on the server.
+ 
+ 
+ ----------------------------------------------------
+ 
+ We can define decorators for class, method or a property
+  do not have to write the repetitive logic to extract this property in case the same thing is required in other handlers as well.
+
+As you can guess, decorators increase code reusability.
+
+example:@Request() or @Req(), @Response() or @Res(), @Body(), @Query()
+
+--------------------------------------------------
+
+update node version:
+nvm: node version manager
+npm install -g nvm or n
+nvm install <version>
+After installation, run nvm use <version> to switch to the downgraded version of Node.
+-----------------------------------------------------
+async and await:
+We use async and await because we want to avoid promise chain or .then expression, so rather using .then we can use async and await itself to resolve 
+the promise, below snippet will represent that.
+
+async function foo() {
+   const result1 = await new Promise((resolve) => setTimeout(() => resolve('1')))
+   return result1;
+}
+async function test(){
+ let output = await foo();
+ console.log('Result is' + JSON.stringify(output)); // Output is 1 
+}
+test()
+
+----------------------------------------------
+let stack = [];
+
+fn1 = fn2 = fn3 = console.log
+
+// do not change below sequence
+fn3("message3");
+fn2("message2");
+fn1("message1");
+
+expected output:
+message1
+message2
+message3
+
+
+------------------------------------------------
+
+const baz = () => console.log('baz');
+const foo = () => console.log('foo');
+const zoo = () => console.log('zoo');
+const start = () => {
+  1,console.log('start');
+  setImmediate(baz);
+  new Promise((resolve, reject) => {
+    resolve('bar');
+  }).then((resolve) => {
+    console.log(resolve);
+    process.nextTick(zoo);
+  });
+  process.nextTick(foo);
+};
+start();
+
+output:
+
+start
+foo
+bar
+zoo
+baz
+
+
+
+------------------------------
+
+
+200 OK	The request is OK.(FOR GET REQUEST)
+201 Created	The request is complete, and a new resource is created. (FOR post REQUEST)
+202 Accepted	The request is accepted for processing, but the processing is not complete.
+
+3xx: Redirection : Message	Description
+300  Multiple Choice:A link list. The user can select a link and go to that location.
+     Maximum five addresses  .
+301: Moved Permanently :	The requested page has moved to a new url .
+302: Found	The requested page has moved temporarily to a new url .
+
+
+4xx: Client Error
+Message	Description
+400 Bad Request	The server did not understand the request.
+401 Unauthorized	The requested page needs a username and a password.
+402 Payment Required	You can not use this code yet.
+403 Forbidden	Access is forbidden to the requested page.
+404 Not Found	The server can not find the requested page.
+405 Method Not Allowed:The method specified in the request is not allowed.
+
+--------------------------------------------------------------
+
+encrypt and descrypt message using crypto module:
+
+// crypto module
+const crypto = require("crypto");
+
+const algorithm = "aes-256-cbc"; 
+
+// generate 16 bytes of random data
+const initVector = crypto.randomBytes(16);
+
+// protected data
+const message = "This is a secret message";
+
+// secret key generate 32 bytes of random data
+const Securitykey = crypto.randomBytes(32);
+
+// the cipher function
+const cipher = crypto.createCipheriv(algorithm, Securitykey, initVector);
+
+// encrypt the message
+// input encoding
+// output encoding
+let encryptedData = cipher.update(message, "utf-8", "hex");
+
+encryptedData += cipher.final("hex");
+
+console.log("Encrypted message: " + encryptedData);
+
+// the decipher function
+const decipher = crypto.createDecipheriv(algorithm, Securitykey, initVector);
+
+let decryptedData = decipher.update(encryptedData, "hex", "utf-8");
+
+decryptedData += decipher.final("utf8");
+
+console.log("Decrypted message: " + decryptedData);
+
+------------------------------------------------------------------------
+
+SonarQube is a Code Quality Assurance tool that collects and analyzes source code, and
+provides reports for the code quality of your project.
+ It combines static and dynamic analysis tools and enables quality to be measured continually over time.
+ 
+ -----------------------------------------------
+ 
+ Dependencies
+ 
+ 
+ Dependencies are the packages that are required for your application to run properly.
+
+"dependencies": {
+  "express": "^4.17.1",
+  "mongoose": "^5.12.13"
+}
+In the above example, express and mongoose are dependencies of the project. The ^ symbol before the version number indicates that 
+any version greater than or equal to the specified version can be used. 
+ 
+ DevDependencies
+DevDependencies are the packages that are required for development and testing purposes only. These packages are not required for the application to run properly,
+ but they are needed for tasks such as building, testing, and linting the code. 
+ DevDependencies are specified in the devDependencies section of the package.json file. For example:
+
+"devDependencies": {
+  "babel-cli": "^6.26.0",
+  "eslint": "^7.28.0",
+  "mocha": "^9.0.1"
+}
+
+In the above example, babel-cli, eslint, and mocha are devDependencies of the project. These packages are not required for
+ the application to run, but they are necessary for development and testing purposes
+
+----------------------------------------------------------------------------
+
+ HTTP operates at application layer, while HTTPS operates at transport layer. 
+ No SSL certificates are required for HTTP; 
+ with HTTPS, it is required that you have an SSL certificate and a CA signs it
+---------------------------------------------------------------------------------------
+
+@Controller({ path: 'users', version: '1' })
+export class UsersV1Controller {}
+
+@Controller({ path: 'users', version: '2' })
+export class UsersV2Controller {}
+ ---------------------------------------------------------------------------------------------------
+ 
+ ✅ Top 10+ Design Patterns You Can Mention in Interviews (Node.js)
+1️⃣ Singleton Pattern
+
+One shared instance (DB connection, Redis client).
+
+2️⃣ Factory Pattern  ::===>>
+==================
+
+“Factory Pattern provides a centralized place to create objects.
+Instead of calling "new" directly, I call a factory method that decides which object to create based on input or configuration.
+
+class PaypalPayment {
+  pay() { console.log("Paid via PayPal"); }
+}
+
+class StripePayment {
+  pay() { console.log("Paid via Stripe"); }
+}
+
+class PaymentFactory {
+  static create(type: string) {
+    switch (type) {
+      case "paypal":
+        return new PaypalPayment();
+      case "stripe":
+        return new StripePayment();
+      default:
+        throw new Error("Invalid payment method");
+    }
+  }
+}
+
+
+Creates objects based on input, used for multiple vendors/payments.
+
+3️⃣ Strategy Pattern
+===================
+Switch logic dynamically (e.g., login methods, payment methods).
+
+4️⃣ Repository Pattern
+=====================
+Clean database layer → all queries separated from business logic.
+
+The Repository Pattern is a design pattern used to separate the data access logic from the business logic.
+
+Without repository:
+-------------------
+
+Services directly talk to DB/ORM
+
+Hard to change DB later
+
+Difficult to unit test (tight coupling)
+
+Business logic mixed with queries
+
+With repository:
+----------------
+
+Clean architecture
+
+DB can be changed easily
+
+Easy mocking for unit tests
+
+Single place for all queries
+
+
+Service → Repository → Database
+-------------------------------
+Service contains business logic
+Repository contains only DB operations
+Controller calls service
+
+
+5️⃣ Observer / 
+============
+
+✅ 1. Observer Pattern
+Concept
+
+👉 One object (Subject) maintains a list of dependents (Observers)
+👉 When state changes → all observers are notified automatically
+
+Real Life Example
+
+You subscribe to YouTube channel
+
+New video → all subscribers get notification
+
+Basic Structure
+
+Subject
+
+Observers
+
+notify() method
+
+Code Example – Observer Pattern
+// SUBJECT
+class Subject {
+  constructor() {
+    this.observers = [];
+  }
+
+  subscribe(observer) {
+    this.observers.push(observer);
+  }
+
+  unsubscribe(observer) {
+    this.observers = this.observers.filter(obs => obs !== observer);
+  }
+
+  notify(data) {
+    this.observers.forEach(obs => obs.update(data));
+  }
+}
+
+// OBSERVERS
+class User {
+  constructor(name) {
+    this.name = name;
+  }
+
+  update(data) {
+    console.log(`${this.name} received: ${data}`);
+  }
+}
+
+// Usage
+const channel = new Subject();
+
+const suresh = new User("Suresh");
+const ramesh = new User("Ramesh");
+
+channel.subscribe(suresh);
+channel.subscribe(ramesh);
+
+channel.notify("New Video Uploaded!");
+
+
+✔ Tightly coupled
+✔ Subject knows observers
+✔ Direct communication
+
+
+Pub-Sub Pattern:
+================
+
+2. Pub-Sub Pattern (Publisher–Subscriber)
+Concept
+
+👉 Publisher and Subscriber don’t know each other
+👉 Communication happens via a broker / event bus
+
+Simple Event Bus Example
+class EventBus {
+  constructor() {
+    this.events = {};
+  }
+
+  subscribe(event, callback) {
+    if (!this.events[event]) {
+      this.events[event] = [];
+    }
+    this.events[event].push(callback);
+  }
+
+  publish(event, data) {
+    if (this.events[event]) {
+      this.events[event].forEach(cb => cb(data));
+    }
+  }
+}
+
+Usage
+const bus = new EventBus();
+
+// Subscriber
+bus.subscribe("orderCreated", (data) => {
+  console.log("Email service:", data);
+});
+
+bus.subscribe("orderCreated", (data) => {
+  console.log("SMS service:", data);
+});
+
+// Publisher
+bus.publish("orderCreated", { id: 1, price: 500 });
+
+
+✔ Loose coupling
+✔ Publisher doesn’t know subscribers
+✔ Scalable architecture
+
+✅ 3. Key Difference
+Observer	              Pub-Sub
+Subject knows observers	  Publisher doesn’t know subscribers
+Direct communication	  Via event broker
+Tightly coupled	          Loosely coupled
+Simple apps	              Distributed systems
+
+✅ 4. Real World Usage
+
+Observer
+........
+
+RxJS subscribe
+
+React state listeners
+
+DOM events
+
+Pub-Sub
+......
+
+Kafka
+
+Redis
+
+RabbitMQ
+
+Node EventEmitter
+
+When to Use What?
+
+Same app → Observer
+
+Microservices → PubSub
+
+Distributed → PubSub
+
+Simple UI events → Observer
+
+
+
+Kafka, Redis Pub/Sub, EventEmitter.
+
+6️⃣ Dependency Injection (DI) / Inversion of Control (IoC)
+========================================================
+
+NestJS DI container provides dependencies automatically.
+
+7️⃣ Middleware Pattern
+=====================
+Express & NestJS request processing pipeline (auth, log, validation).
+
+8️⃣ Adapter Pattern  ::::----->>
+==================
+Adapter pattern allows two incompatible interfaces to work together without changing the existing code.
+
+Your app expects a method:
+=========================
+send(message: string)
+
+But a third-party library has:
+=============================
+publish(payload: object)
+
+class MessageAdapter {
+  constructor(private thirdPartyClient) {}
+
+  send(message: string) {
+    return this.thirdPartyClient.publish({ text: message });
+  }
+}
+
+9️⃣ Decorator Pattern
+====================
+
+Adds extra behavior without modifying original code.
+
+Example:
+
+Authentication decorators in NestJS
+
+Logging decorators
+
+Method wrappers
+
+🔟 Proxy Pattern
+=======================
+Controls access to another object.
+Used for:
+
+API rate limiting
+
+Lazy loading
+
+Caching wrapper around services
+
+Example: wrap a DB call inside a caching proxy.
+
+1️⃣1️⃣ Command Pattern
+======================
+Encapsulates operations as objects.
+Useful in:
+
+Task queues
+
+Background jobs
+
+Undo/redo actions
+
+1️⃣2️⃣ Builder Pattern
+======================
+
+Simplifies complex object creation.
+Useful for:
+
+Query builders (Sequelize Query Builder, Knex)
+
+Config builders
+
+1️⃣3️⃣ Module Pattern (CommonJS / ES Modules)
+=========================================
+Node.js heavily uses the module pattern to encapsulate code.
+
+Module Pattern is a design pattern in JavaScript that uses closures to create private variables and exposes only a public API,
+ providing encapsulation and preventing global scope pollution.
+ ========================================================================
+ 
+ SSH:
+ SSH is a secure protocol used to remotely access and manage servers using encrypted communication, typically over port 22.
+ 
+ SSH (Secure Shell) is a secure network protocol used to connect to and control another computer remotely over an insecure network (like the internet).
+ 
+ ===============================================================================
+ 
+ ConfigModule.forRoot({
+  isGlobal: true,
+});
+👉 This only loads environment variables from .env into process.env.
+
+=======================================================================================
+
+express-session ❌ does not work with Fastify
+
+Fastify needs @fastify/session + @fastify/cookie
+=======================================================
+DEcorator: 
+
+if we want to reuse the logic of  the function execution without writing the repeated code? Here, decorators come into the picture.
+{
+    "compilerOptions": {
+        "target": "ES5",
+        "experimentalDecorators": true  //enable true for decorator in type script;
+    }
+}
+
+decorator syntax:
+.................
+Decorator Factories
+Whenever you need to customize how the decorator function is applied to declarations, they can use the decorator factories.
+ A decorator factory function returns the expression which will be evaluated at the run time.
+ 
+ Follow the syntax below to use the decorator factory function.
+ 
+ function decoratorName(args: string) {
+  // Decorator factory returns the function expression
+  return function (target) {
+    // This is the decorator which will be evaluated at the run time.
+  };
+}
+
+In the above syntax, 'args' is an argument passed to the decorator function, and 'target' is a prototype of the class.
+
+===============================================================================================================================
+
+🔥 2️⃣ Memory Leak in Backend (Node.js)
+
+Memory leaks in backend usually happen because of:
+
+Global variables growing forever
+Unremoved event listeners
+Large in-memory caches
+Unclosed DB connections
+Infinite arrays/maps
+
+Difference Between React and Node Memory Leaks
+React								Node
+setInterval not cleared				Global arrays growing
+Event listeners not removed			Caches not cleaned
+API updating after unmount			DB connections not closed
+
+Different causes — same result: memory grows unnecessarily.
+=======================================================================================
+🔹 Vertical scaling - Horizontal scaling
+
+Vertical scaling (Scale Up) → Increase power of one server
+(More CPU, more RAM)
+
+Horizontal scaling (Scale Out) → Add more servers
+(More instances handling traffic together)
+
+🔹 Example (Node.js / Backend)
+
+Suppose your NestJS API runs on:
+
+1 server
+
+Handles 1,000 requests/sec
+
+If traffic increases:
+
+❌ Vertical Scaling
+
+Upgrade server:
+
+From 4 CPU → 16 CPU
+
+From 8GB RAM → 64GB RAM
+
+Limit: There’s always a maximum hardware limit.
+
+✅ Horizontal Scaling
+
+Instead:
+
+Run 5 servers
+
+Use a Load Balancer
+
+Each handles 1,000 req/sec
+
+Now total capacity ≈ 5,000 req/sec
+=================================================
+let ary = [
+  { userId: 1, sessionId: "A1", timestamp: 1000 },
+  { userId: 2, sessionId: "B1", timestamp: 1005 },
+  { userId: 1, sessionId: "A2", timestamp: 1010 }, // duplicate user
+  { userId: 3, sessionId: "C1", timestamp: 1015 },
+  { userId: 2, sessionId: "B2", timestamp: 1020 }  // duplicate user
+]
+
+  function checkmap(ary){
+    let map = new Map();
+    
+    for(let v of ary){
+      
+       if(!map.has(v.userId) || map.get(v.userId).timestamp < v.timestamp  ){
+          map.set(v.userId,v)
+       } 
+    }
+    
+    console.log([...map.values()])
+    
+    
+  }
+  
+  checkmap(ary)
+  ====================================================================================================
+  
+  Method Overloading → Same method name, different parameters (compile-time polymorphism).
+Method Overriding → Child class redefining parent method (runtime polymorphism).
+========================================================================================================
+
+Where Are Logs Actually Stored?
+
+In Kubernetes:
+
+Logs are written to container stdout
+
+Stored on node temporarily
+
+Log collectors (Fluent Bit, etc.) ship them to:
+
+AWS CloudWatch
+
+ELK
+
+Loki
+
+If using EKS, usually logs go to CloudWatch automatically (if configured).
+
+======================================================================
+
+6️⃣ Register in main.ts
+------------------------
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  app.use(new CorrelationIdMiddleware().use);
+  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
+
+  await app.listen(3000);
+}
+
+correlation-id.middleware.ts
+----------------------------
+import { Injectable, NestMiddleware } from '@nestjs/common';
+import { v4 as uuid } from 'uuid';
+import { Request, Response, NextFunction } from 'express';
+
+@Injectable()
+export class CorrelationIdMiddleware implements NestMiddleware {
+  use(req: Request, res: Response, next: NextFunction) {
+    const correlationId =
+      req.headers['x-correlation-id'] || uuid();
+
+    req['correlationId'] = correlationId;
+    res.setHeader('x-correlation-id', correlationId);
+
+    next();
+  }
+}
+
+logger.ts
+-----------
+import pino from 'pino';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+  formatters: {
+    level: (label) => ({ level: label }),
+  },
+  timestamp: pino.stdTimeFunctions.isoTime,
+});
+
+
+logging.interceptor.ts
+-------------------------
+import {
+  Injectable,
+  NestInterceptor,
+  ExecutionContext,
+  CallHandler,
+} from '@nestjs/common';
+import { Observable, tap } from 'rxjs';
+import { logger } from './logger';
+
+@Injectable()
+export class LoggingInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    const req = context.switchToHttp().getRequest();
+    const { method, url } = req;
+    const correlationId = req['correlationId'];
+    const start = Date.now();
+
+    return next.handle().pipe(
+      tap(() => {
+        const responseTime = Date.now() - start;
+
+        logger.info({
+          correlationId,
+          method,
+          url,
+          responseTime: `${responseTime}ms`,
+          message: 'Request successful',
+        });
+      }),
+    );
+  }
+}
+5️⃣ Exception Filter (Error Logs)
+---------------------------------
+📁 all-exception.filter.ts
+
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+} from '@nestjs/common';
+import { Request, Response } from 'express';
+import { logger } from './logger';
+
+@Catch()
+export class AllExceptionsFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost) {
+    const ctx = host.switchToHttp();
+    const req = ctx.getRequest<Request>();
+    const res = ctx.getResponse<Response>();
+
+    const correlationId = req['correlationId'];
+
+    const status =
+      exception instanceof HttpException
+        ? exception.getStatus()
+        : 500;
+
+    const message =
+      exception instanceof HttpException
+        ? exception.getResponse()
+        : 'Internal Server Error';
+
+    logger.error({
+      correlationId,
+      method: req.method,
+      url: req.url,
+      statusCode: status,
+      error: message,
+      stack: exception instanceof Error ? exception.stack : null,
+    });
+
+    res.status(status).json({
+      statusCode: status,
+      message,
+      correlationId,
+    });
+  }
+}
+
+
+✅ Example Success Log (CloudWatch)
+=====================================
+{
+  "level": "info",
+  "time": "2026-02-23T15:00:00.000Z",
+  "correlationId": "d8a2f9f1-1234-4567",
+  "method": "POST",
+  "url": "/users",
+  "responseTime": "45ms",
+  "message": "Request successful"
+}
+❌ Example Error Log
+{
+  "level": "error",
+  "time": "2026-02-23T15:01:00.000Z",
+  "correlationId": "d8a2f9f1-1234-4567",
+  "method": "POST",
+  "url": "/users",
+  "statusCode": 500,
+  "error": "Database connection failed",
+  "stack": "Error: Database connection failed..."
+}
+
+======================================================
+API GATEWAY:
+An API Gateway is required mainly in microservices architecture to act as a single entry point for all client requests.
+-----------
+Client (Web / Mobile / Postman)
+        ↓
+   API Gateway
+        ↓
+Microservices (User, Order, Payment, etc.)
+
+Instead of calling services directly, clients call the gateway.
+--------------
+
+Why Do We Need API Gateway?
+============================
+1️⃣ Single Entry Point
+
+Without gateway:
+
+Frontend → User Service
+Frontend → Order Service
+Frontend → Payment Service
+
+Frontend must know:
+
+All service URLs,Ports,Internal structure
+
+With gateway:
+
+Frontend → API Gateway → Services
+
+Cleaner and secure.
+----------------------------------------------
+
+2️⃣ Security (Very Important 🔐)
+
+Gateway handles:
+
+✅ JWT validation
+
+✅ Authentication & Authorization
+
+✅ Rate limiting
+
+✅ IP blocking
+
+✅ CORS
+
+Instead of implementing security in every microservice.
+--------------------------------------------------------
+4️⃣ Aggregation (Combine Multiple Services)
+=================================
+Example:
+
+Frontend needs:
+
+User details
+
+Orders
+
+Payment history
+
+Without gateway:
+3 API calls
+
+With gateway:
+1 API call → Gateway collects data from 3 services → returns combined response
+
+Improves performance.
+-----------------------------------
+5️⃣ Load Balancing
+
+Gateway can distribute traffic:
+
+User Service
+   - Pod 1
+   - Pod 2
+   - Pod 3
+
+Gateway balances traffic automatically.
+-----------------------------------------
+6️⃣ Logging & Monitoring
+
+Central place to:
+
+Log requests
+
+Track errors
+
+Monitor traffic
+
+Apply analytics
+
+Much easier than checking every microservice.
+
+7️⃣ Versioning & Backward Compatibility
+/api/v1/users
+/api/v2/users
+
+Gateway can manage API versions.
+==============================================================================================================
+
+JOI Example:
+
+const express = require("express");
+const Joi = require("joi");
+
+const app = express();
+app.use(express.json());
+
+const userSchema = Joi.object({
+  username: Joi.string().required(),
+  password: Joi.string().min(6).required()
+});
+
+app.post("/login", (req, res) => {
+
+  const { error, value } = userSchema.validate(req.body);
+
+  if (error) {
+    return res.status(400).json({
+      message: error.message
+    });
+  }
+
+  res.json({
+    message: "Login successful",
+    data: value
+  });
+
+});
+
+app.listen(3000);
+
+
+
+
+userSchema = Joi.Object({
+name:Joi.string();
+pawd:join.string().min()6
+})
+
+app.post(/add,(req,res,next)=>{
+    
+	  let  { error,value} = userSchema.validate(req.body);
+	  
+	    if(error){
+		  return res.status().json({
+		  message:res.m
+		  })
+		}
+   
+})
+==============================================================================================
+
+Passing error to next(error) tells Express to skip normal middleware and execute error-handling middleware.
+==================================================================================================
+. How do you secure Express.js applications?
+Use Helmet.js
+Sanitize inputs
+Enable HTTPS (SSL/TLS Certificate)
+Rate limiting
+use cors
+
+Interview answer (best short answer) 🎯
+
+Enabling HTTPS secures Express applications by encrypting data using SSL/TLS certificates, preventing attackers from intercepting
+ sensitive information like passwords and tokens.
+ =====================================================
+ 
+ https://www.youtube.com/watch?v=7-ZC7fzcMqE  nestjs winston ELK (Elastic ,loadash, kibana) to find logs
+ 
+ The ELK Stack is basically a log management and debugging system used in production to help you see, search, and
+============================================
+ analyze what your application is doing.
+ 
+ Instead of checking logs manually on servers, ELK gives you a central dashboard to understand errors quickly.
+ 
+ How ELK Stack Works Together
+ ============================
+Logstash collects and processes data (e.g., server logs)
+Data is sent to Elasticsearch for indexing and storage
+Kibana queries Elasticsearch and displays data visually
+   
+   logger.error('Something broke');   // ✅ shown
+logger.warn('Something odd');      // ✅ shown
+logger.log('Some info');           // ✅ shown
+
+📦 5. What Logs Look Like (ELK-friendly)
+{
+  "level": "error",
+  "message": "Order processing failed",
+  "service": "order-service",
+  "timestamp": "2026-03-04T10:00:00.000Z",
+  "orderId": "123",
+  "stack": "Error: something broke..."
+}
+
+if we click last 10 min, will get all the 10 min logs
+
+example:
+
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+  Logger,
+} from '@nestjs/common';
+import { tap } from 'rxjs/operators';
+
+@Injectable()
+export class LoggingInterceptor implements NestInterceptor {
+  private logger = new Logger('HTTP');
+
+  intercept(context: ExecutionContext, next: CallHandler) {
+    const req = context.switchToHttp().getRequest();
+    const { method, url } = req;
+
+    const requestId = req.requestId;
+    const userId = req.user?.id;
+
+    const now = Date.now();
+
+    return next.handle().pipe(
+      tap(() => {
+        this.logger.log('Request completed', {
+          method,
+          url,
+          requestId,
+          userId,
+          duration: `${Date.now() - now}ms`,
+        });
+      }),
+    );
+  }
+}
+🔌 5. Register Interceptor Globally
+app.useGlobalInterceptors(new LoggingInterceptor());
+🧱 6. Use in Services (VERY IMPORTANT)
+this.logger.error('Payment failed', {
+  requestId,
+  userId,
+  orderId,
+});
+
+👉 Always pass metadata object!
+ 
+ =============================================================
+  Structural Typing:
+  --------------------
+ You are returning data (which has { name, mob })
+But the expected return type is:
+
+type response = {
+  name: string
+}
+
+👉 Still no error because of Structural Typing in TypeScript structural typing
+
+🧠 Explanation (Simple)
+
+TypeScript checks:
+"Does the returned object have at least the required properties?"
+
+response needs → { name: string }
+You returned → { name: string, mob: number }
+
+✅ It has name, so TypeScript allows it
+❌ It does NOT care about extra fields (mob)
+==================================================================
+to debug the code: configure launch.json file in vs code:
+---------------------------------------------------------
+
+version:"0.2.0",
+configuration:[
+ {
+    type:"node",
+	request:"launch",
+	name:"Current file",
+	runtimeArgs:[
+	 "-r",
+	 "ts-node/register"
+	],
+	cwd:"${workspaceFolder}",
+	args:[
+	   "${relativeFile}"
+	 ],
+	 envFile:"${WrokspaceFolder}/.env",
+	 console:"integrateTerminal"
+ }
+
+]
+======================================================================================
+In my projects, I primarily use Jest for unit testing and Supertest for API testing in NestJS applications. 
+For API validation, I use Postman and Swagger. For mobile automation, I have worked with Appium. 
+For code quality checks, I use ESLint and SonarQube. 
+In CI/CD pipelines, tests are executed through GitHub Actions or Azure DevOps before deployment.
+
+-------------------------------------------------------------------------------------
+oauth2 logic:
+
+Step 1: Get Token
+POST https://auth.partner.com/oauth/token
+
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+client_id=abc123
+client_secret=xyz789
+
+Response:
+
+{
+  "access_token": "eyJhbGciOi...",
+  "token_type": "Bearer",
+  "expires_in": 3600
+}
+Step 2: Call API
+GET https://api.partner.com/customers
+
+Authorization: Bearer eyJhbGciOi...
+
+Response:
+
+{
+  "customers": [...]
+}
+---------------------------------------------

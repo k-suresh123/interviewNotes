@@ -1,0 +1,246 @@
+
+\# GitHub Actions Workflow: Build and Deploy to EKS
+
+This workflow automates the deployment of a NestJS application to an Amazon EKS (Elastic Kubernetes Service) cluster whenever code is pushed to the `master` branch.
+
+## Purpose
+
+The main purpose of this workflow is to:
+
+1. Automatically build a Docker image from the application source code.
+2. Push the Docker image to Amazon ECR (Elastic Container Registry).
+3. Connect to the EKS cluster.
+4. Update the Kubernetes deployment with the newly built image.
+5. Verify that the deployment is successfully rolled out.
+
+This eliminates manual deployment steps and enables a Continuous Integration and Continuous Deployment (CI/CD) process.
+
+## Workflow Trigger
+
+```yaml
+on:
+  push:
+    branches:
+      - master
+```
+
+The workflow starts automatically whenever code is pushed to the `master` branch.
+
+## Environment Variables
+
+```yaml
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: nestjs-app
+  EKS_CLUSTER_NAME: my-eks-cluster
+```
+
+These variables define:
+
+* **AWS_REGION** – AWS region where ECR and EKS are located.
+* **ECR_REPOSITORY** – Name of the Docker repository in Amazon ECR.
+* **EKS_CLUSTER_NAME** – Name of the Kubernetes cluster.
+
+## Deployment Job
+
+```yaml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+```
+
+The deployment job runs on a GitHub-hosted Ubuntu runner.
+
+## Steps Overview
+
+### 1. Checkout Source Code
+
+```yaml
+- name: Checkout Source
+  uses: actions/checkout@v4
+```
+
+Downloads the latest application source code from the GitHub repository to the runner.
+
+### 2. Configure AWS Credentials
+
+```yaml
+- name: Configure AWS Credentials
+  uses: aws-actions/configure-aws-credentials@v4
+```
+
+Authenticates GitHub Actions with AWS using credentials stored in GitHub Secrets.
+
+Required secrets:
+
+* `AWS_ACCESS_KEY_ID`
+* `AWS_SECRET_ACCESS_KEY`
+
+### 3. Login to Amazon ECR
+
+```yaml
+- name: Login to Amazon ECR
+  uses: aws-actions/amazon-ecr-login@v2
+```
+
+Logs in to Amazon Elastic Container Registry so Docker images can be pushed.
+
+### 4. Build Docker Image
+
+```yaml
+docker build -t $ECR_REPOSITORY:${{ github.sha }} .
+```
+
+Builds a Docker image using the project's Dockerfile.
+
+The image is tagged with the Git commit SHA to uniquely identify each build.
+
+### 5. Tag Docker Image
+
+```yaml
+docker tag $ECR_REPOSITORY:${{ github.sha }} \
+${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+```
+
+Adds the full ECR repository path to the Docker image before pushing it.
+
+### 6. Push Docker Image to ECR
+
+```yaml
+docker push \
+${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+```
+
+Uploads the Docker image to Amazon ECR.
+
+After this step, the image becomes available for Kubernetes deployments.
+
+### 7. Connect to EKS Cluster
+
+```yaml
+aws eks update-kubeconfig \
+--region $AWS_REGION \
+--name $EKS_CLUSTER_NAME
+```
+
+Updates the Kubernetes configuration file (`kubeconfig`) so that `kubectl` can communicate with the EKS cluster.
+
+### 8. Update Kubernetes Deployment
+
+```yaml
+kubectl set image deployment/nestjs-app \
+nestjs-app=${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+```
+
+Updates the running Kubernetes deployment to use the newly pushed Docker image.
+
+Kubernetes then starts a rolling update by:
+
+* Creating new pods with the new image.
+* Gradually terminating old pods.
+* Ensuring minimal or no downtime.
+
+### 9. Verify Deployment
+
+```yaml
+kubectl rollout status deployment/nestjs-app
+```
+
+Checks whether the deployment rollout completed successfully.
+
+If the rollout fails, the workflow will fail and notify the team.
+
+## End-to-End Flow
+
+```text
+Developer Pushes Code
+        ↓
+GitHub Actions Triggered
+        ↓
+Checkout Source Code
+        ↓
+Build Docker Image
+        ↓
+Push Image to Amazon ECR
+        ↓
+Connect to EKS Cluster
+        ↓
+Update Kubernetes Deployment
+        ↓
+Rolling Update Starts
+        ↓
+Verify Rollout Status
+        ↓
+Application Successfully Deployed
+```
+
+## Summary
+
+This GitHub Actions workflow provides a complete CI/CD pipeline for deploying a NestJS application to Amazon EKS. 
+It automatically builds the application, stores the Docker image in Amazon ECR, updates the Kubernetes deployment,
+ and verifies that the new version is running successfully.
+ 
+ program:
+ 
+ name: Build and Deploy to EKS
+
+on:
+push:
+branches:
+- master
+
+env:
+AWS_REGION: us-east-1
+ECR_REPOSITORY: nestjs-app
+EKS_CLUSTER_NAME: my-eks-cluster
+
+jobs:
+deploy:
+runs-on: ubuntu-latest
+
+```
+steps:
+  - name: Checkout Source
+    uses: actions/checkout@v4
+
+  - name: Configure AWS Credentials
+    uses: aws-actions/configure-aws-credentials@v4
+    with:
+      aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      aws-region: ${{ env.AWS_REGION }}
+
+  - name: Login to Amazon ECR
+    id: login-ecr
+    uses: aws-actions/amazon-ecr-login@v2
+
+  - name: Build Docker Image
+    run: |
+      docker build -t $ECR_REPOSITORY:${{ github.sha }} .
+
+  - name: Tag Docker Image
+    run: |
+      docker tag $ECR_REPOSITORY:${{ github.sha }} \
+      ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+
+  - name: Push Docker Image
+    run: |
+      docker push \
+      ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+
+  - name: Update kubeconfig
+    run: |
+      aws eks update-kubeconfig \
+      --region $AWS_REGION \
+      --name $EKS_CLUSTER_NAME
+
+  - name: Update Deployment Image
+    run: |
+      kubectl set image deployment/nestjs-app \
+      nestjs-app=${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ github.sha }}
+
+  - name: Verify Rollout
+    run: |
+      kubectl rollout status deployment/nestjs-app
+```
+

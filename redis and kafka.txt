@@ -1,0 +1,401 @@
+
+ ---------------------------------------------------------------------------------------------
+ 
+ 
+ Redis:
+ 
+ , Redis serves as a powerful tool for optimizing performance
+ 
+   It provides fast access to frequently accessed data, 
+   
+   improves user experience, and reduces the load on the primary database
+   
+   the cart data is stored in Redis with a time-to-live(i.e., it expires after a certain period),
+   
+   Redis for fast access and temporary caching of the cart data, and a database for long-term persistence.
+   
+   Combining Redis for caching and a database for persistence allows you to keep the cart items in Redis for fast access 
+   while ensuring long-term persistence in the database
+   
+   
+   Workflow:
+
+When a user adds an item to the cart, you store it in Redis.
+Every time the user adds an item or updates the cart, you periodically save that data to the database (for long-term storage).
+If the user comes back within the TTL (e.g., 1 day), you fetch the cart data from Redis.
+If the user returns after the TTL expires, you retrieve the cart data from the database.
+
+redis.set('product:productId456', JSON.stringify(productData));
+
+redis.get('cart:userId123', (err, result) => {
+  if (result) {
+    // Serve cart data from Redis
+  } else {
+    // Fetch cart data from the database and cache it in Redis
+  }
+});
+
+redis.del('cart:userId123', (err, response) => {
+  if (response == 1) {
+    console.log('Key removed successfully');
+  } else {
+    console.log('Key does not exist');
+  }
+});
+
+redis.lpush('orderQueue', JSON.stringify(orderDetails));
+
+redis.rpop('orderQueue', (err, order) => {
+  // Process the order asynchronously
+});
+
+
+With Redis: Redis can publish price updates via Redis Pub/Sub. When a price update occurs, the system can publish an event to a Redis channel. 
+All interested clients (e.g., the frontend, other services) can subscribe to that channel to receive the price update in real-time.
+
+redis.publish('priceUpdates', JSON.stringify({ productId: 456, newPrice: 99.99 }));
+
+redis.subscribe('priceUpdates', (message) => {
+  const priceUpdate = JSON.parse(message);
+  // Handle the price update in the application
+});
+
+Benefits:
+
+Real-Time Updates: Redis ensures that all relevant clients are updated instantly when prices change.
+Reduced Latency: The system doesn’t need to query the database repeatedly for price changes, improving responsiveness.
+
+----------------------------------------------------------------------------------------
+
+KAFKA: 
+
+Summary of Kafka's Working:
+
+Kafka is designed for distributed streaming, where data is produced and consumed asynchronously.
+
+Producers send messages to topics in Kafka, which are stored in partitions across brokers.
+
+Consumers read messages from these partitions and can be part of a Consumer Group for parallel processing.
+
+Kafka ensures fault tolerance and scalability through data replication and partitioning, and
+
+ it handles large volumes of high-throughput data with low latency.
+ 
+Kafka is widely used in scenarios such as real-time analytics, event-driven architectures, and stream processing.
+
+
+Performance:
+
+Kafka can achieve high throughput( amount of work or data processed within a given time) due to partitioning. 
+Multiple producers can send data to different partitions simultaneously, and consumers can read data from multiple partitions in parallel.
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+ EXAMPLE WITH KAFKA MICROSERVICES:
+ 
+ 
+ +----------------+            +----------------+            +----------------+
+|                |            |                |            |                |
+|  API GATEWAY   |            | BILLING SERVICE|            |  AUTH SERVICE  |
+|  (ClientKafka) |            | (ClientKafka)  |            |  (Responder)   |
+|                |            |                |            |                |
++--------+-------+            +--------+-------+            +--------+-------+
+         |                               |                           |
+         | 1️⃣ Emit: 'order_created'     |                           |
+         +------------------------------>+                           |
+         |                               |                           |
+         |                               | 2️⃣ Handle event:          |
+         |                               |    @EventPattern('order_created')
+         |                               |    -> handleOrderCreated() |
+         |                               |                           |
+         |                               | 3️⃣ Send request:           |
+         |                               |    .send('get_user') ----->+  
+         |                               |                           |
+         |                               |                           | 4️⃣ Receive request:
+         |                               |                           |    @MessagePattern('get_user')
+         |                               |                           |    -> return user data
+         |                               |                           |
+         |                               |<---------------------------+
+         |                               |   5️⃣ Receive user response
+         |                               |   -> proceed with billing logic
+         |                               |
+
+ 
+
+1ST STEPD: REGISTER 
+--------------------------------------------------------------------------------------------------------------------------------------------
+KAFKA OFFSET
+
+👉 Offset = message position in partition
+Let’s say 4 messages were published:
+
+Your consumer receives all 4
+Kafka auto-commits offsets quickly
+Your app crashes after processing only 3
+
+👉 Kafka thinks:
+
+“All 4 are processed already”
+
+So the 4th message is lost
+
+✅ Correct mental model
+Auto commit:
+--------------
+Receive message → Kafka commits offset (maybe immediately or periodically)
+               → Your code processes later
+
+Manual commit (safe):
+------------------------
+Receive message → Your code processes
+               → IF success → commit offset
+               → IF failure → do NOT commit → Kafka retries
+
+
+
+
+✅ Proper Solution (Production Approach)
+✔️ 1. Disable auto commit
+
+In NestJS Kafka config:
+
+consumer: {
+  groupId: 'my-consumer-group',
+  allowAutoTopicCreation: false,
+},
+run: {
+  autoCommit: false,
+}
+======================================================================================
+🧠 What is Partitioning in Kafka?
+
+👉 Partitioning = splitting a topic into multiple smaller logs (partitions)
+
+Instead of storing all messages in one line, Kafka splits them:
+
+Topic: orders
+
+Partition 0:  [A] → [B] → [C]
+Partition 1:  [D] → [E]
+Partition 2:  [F] → [G] → [H]
+
+🧑‍💻 Consumer behavior
+-----------------------
+In a consumer group:
+
+One partition → only one consumer
+One consumer → can handle multiple partitions
+
+Example:
+
+Partitions: 3
+Consumers: 2
+
+Consumer 1 → Partition 0,1
+Consumer 2 → Partition 2
+
+
+
+---------------------------------------------------------------
+How Event-Driven Architecture Works:
+An event producer generates an event when something happens (e.g., an order is placed).
+The event broker captures the event and routes it to interested event consumers.
+The event consumers process the event and may trigger additional actions (e.g., update a database, send an email).
+
+Advantages of Event-Driven Architecture:
+Decoupling:
+
+Producers and consumers are loosely coupled, making it easier to update or replace individual components without affecting others.
+
+Scalability:
+
+Event-driven systems can handle high throughput by scaling producers, brokers, or consumers independently.
+Real-Time Processing:
+
+Events can be processed as they happen, enabling real-time analytics and responses.
+Flexibility:
+
+Multiple consumers can listen to the same events, enabling diverse functionality without modifying producers.
+
+Resilience:
+Asynchronous communication allows components to continue functioning even if others are temporarily unavailable.
+
+-------------------------------------------------------------------------------------------------
+
+6. Key Components Supporting Event Loop
+
+Callbacks: Functions executed in response to events.
+Promises/Async-Await: Abstractions over callbacks for asynchronous flow.
+Timers: Delayed execution of events.
+Streams: Handle continuous data flows using event-driven mechanisms.
+The event loop is the backbone of event-driven architecture, enabling systems to efficiently handle asynchronous events without blocking other operations.
+
+----------------------------------------------------------------------------
+
+
+NEST JS: powerful dependency injection
+
+NestJS uses its powerful dependency injection system to provide singleton instances of services and modules by default. 
+This pattern ensures efficient memory use, consistent state sharing, and simpler code without requiring manual singleton implementation. 
+If needed, you can override this behavior by customizing the provider's scope.
+
+SINGLE INSTANCE CREATED WITH @Injectable()
+export class MyService {}
+
+if we want to create as per http request ,service should like below:
+@Injectable({ scope: Scope.TRANSIENT })
+export class MyService {}
+
+
+----------------------------------------------------------------
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    MongooseModule.forRoot('mongodb://localhost:27017/appium-node', {}),
+    AppiumModule,
+    AuthModule,
+    UsersModule,
+    DevicesModule,
+    TestRunsModule,
+    DocumentModule,
+    TestScriptsModule,
+    DashboardModule
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+
+
+
+@Module({
+  imports: [
+    MongooseModule.forFeature([
+      { name: UserCollectionName, schema: UserSchema },
+      { name: UserCredentialCollectionName, schema: UserCredentialSchema },
+    ]),
+  ],
+  controllers: [UsersController],
+  providers: [UsersService, UserCredentialService],
+  exports: [UsersService, UserCredentialService],
+})
+
+
+=====================================================================================
+
+Metadata is attached using utilities like SetMetadata and retrieved via the Reflector.
+They enhance code readability and reusability, fitting seamlessly into NestJS's dependency injection and middleware pipeline.
+
+import { SetMetadata } from '@nestjs/common';
+
+export const Roles = (...roles: string[]) => SetMetadata('roles', roles);
+
+@Roles('admin', 'user')
+@Controller('admin')
+export class AdminController {
+  @Get()
+  getAdminData() {
+    return 'Admin data';
+  }
+}
+
+------------------------------------------------------------------------------------------
+
+express: It provides easy setup for middlewares and routing.
+
+Express mainly used for handling HTTP methods like GET, POST, PUT, and DELETE.
+
+Security: It includes features and middleware to strengthen the security of your web applications, 
+         such as the helmet middleware to secure your app
+
+The .env file is used for storing sensitive information in a web application
+
+
+const express = require('express');
+    app = express();
+	app.get('/req',(req,res)=>{
+	  res.send("welcome")
+	})
+	app.liste(3000,()=>{})
+	--------------------------------------------------------------------
+	
+	EXAMPLE OF MIDDLE WARE FUNCTION: 
+	// Simple user validation middleware
+const validateUser = (req, res, next) => {
+  const user = req.user;
+
+  // Check if the user object is present
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized - User not found' });
+  }
+
+  // If the user is valid, move to the next middleware or route handler
+  next();
+};
+
+	
+// Example of using the middleware in an Express route
+app.get('/profile', validateUser, (req, res) => {
+  const user = req.user;
+  res.json({ message: 'Profile page', username: user.username });
+});	
+	
+--------------------------------------------------------------------------	
+	EsLint is a JavaScript linting tool which is used for automatically detecting incorrect patterns found
+	purpose of improving code quality, making code more consistent, and avoiding bugs. 
+	ESLint is written using Node.js to provide a fast runtime environment and easy installation via npm
+	----------------------------------------------------------------------------------------
+	
+	CORS refers to a middleware that enables Cross-Origin Resource Sharing for your application.
+	
+-----------------------------------------------------------------------------
+	
+	Mention some third-party middleware provided by Express JS.
+	
+	
+	body-parser: This middleware is used to parse incoming request bodies, allowing you to access form data or JSON payloads on req.body.
+cors: This module provides middleware to enable Cross-Origin Resource Sharing (CORS) in your Express application.
+morgan: Morgan is a middleware module that provides request logging functionality.
+helmet: Helmet helps to secure Express apps by setting various HTTP headers.
+express-session: This middleware is used for managing user sessions in your Express application.
+passport: This middleware is used for implementing authentication and authorization in Express applications.
+
+Application-level middlewares are bound to an instance of the Express application and are executed for every incoming request.
+ These middlewares are defined using the app.use() method, and they can perform tasks such as logging, authentication, setting global variables, and more.
+
+38. Explain Router-level Middleware.
+Router-level middlewares are specific to a particular router instance. This type of middleware is bound to an instance of express.Router().
+ Router-level middleware works similarly to application-level middleware, but it's only invoked for the routes that are handled by that router instance.
+ This allows you to apply middleware to specific subsets of your routes, keeping your application organized and manageable.
+ 
+ --------------------------------------------------------------------------------
+ 
+ 8. SonarQube
+Website: SonarQube
+Description: Primarily a code quality tool, it also includes security scanning for dependencies.
+Integration: Works with many CI/CD tools and supports multiple languages.
+
+-----------------------------------------------------------------------------------
+
+NESTJS : 
+
+ NestJS provides a default setup
+ like  pre-configured TypeScript support and folder structure,
+ includes built-in modules such as AppModule for bootstrapping the application, Main.ts as the entry point
+ and essential dependencies like class-validator and class-transformer
+ Main.ts as the entry point, and basic configuration files like tsconfig.json and package.json
+ 
+ -----------------------------------------------------------------------------------
+ 
+ How DTOs Work
+Definition:
+
+DTOs are typically defined as TypeScript classes or interfaces.
+
+They specify the structure and types of the data expected in a request or response.
+
+
+Validation:
+
+DTOs can be combined with libraries like class-validator and class-transformer for input validation and transformation.
+Decorators such as @IsString, @IsInt, or @IsOptional from class-validator are used to define validation rules.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+

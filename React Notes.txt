@@ -1,0 +1,1664 @@
+what is statemanagement in react:
+1. Local Component State (useState)
+
+Used when state belongs only to a single component.
+Use when: State is needed only inside one component.
+
+2. Complex Local State (useReducer)
+
+Useful when state updates involve multiple actions.
+Use when: Multiple state transitions and business rules exist.
+
+3. Lifting State Up
+
+Share state between sibling components by moving it to a common parent.
+
+4. Context API
+
+Avoids prop drilling across many component levels.
+
+5. Redux Toolkit (Most Popular Global State)
+
+Centralized store for application-wide state.
+
+9. Server State Management
+
+For API data, use dedicated libraries instead of Redux.
+
+React Query (TanStack Query)
+
+======================================================================
+✅ What are Default Props in React?
+
+Default props are used to give default values to props when the parent component does NOT pass them.
+=========================================
+In React, state is a way to store and manage data inside a component that can change over time.
+When state changes → React re-renders the component
+===========================================================
+1) REACT :  It simplifies creating dynamic and interactive web apps with the help of component-based architecture, reusability, 
+and efficient rendering with the JSX and virtualDOM.
+
+🔄 Visual Flow
+Initial Load
+→ Render
+
+State change
+→ Re-render
+
+🎯 Interview One-Liner
+
+1)“Render is when React creates UI initially; 
+2)re-render happens when state or props change.”
+
+2)JSX (JavaScript XML Syntax Extension) is a syntax extension for JavaScript that allows developers to
+ write HTML-like code in their JavaScript files
+ 
+  a)JSX = JavaScript XML → a syntax that looks like HTML but runs inside JavaScript.
+  b)React does NOT understand JSX directly.
+  c)A tool like Babel converts JSX into normal JavaScript before the browser runs it
+  
+ EXAMPLE:
+ --------
+  actual code:
+----------------------------------------------------------------
+  import ReactDom from 'react-dom';
+  const varb = "name"
+  const element = (<h1>Hello React {varb}</h1>);
+  ReactDom.render(element, document.getElementById('root'));
+  
+  ✔ render() → old
+✔ createRoot() → new, required for React 18+
+latest: 
+=========
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+-------
+
+React 18 introduces  createRoot() concurrent rendering, meaning:
+
+UI stays responsive during heavy work
+
+React may pause rendering
+
+React may start/stop rendering without blocking the screen
+
+Better performance on slow devices
+
+createRoot() is needed to enable all this.
+  
+  ==========================================================
+  🔄 What actually happens behind the scenes?
+
+     Babel converts this JSX into: like below
+
+			const element = React.createElement(
+			  "h1",
+			  null,
+			  "Hello React ",
+			  varb
+			);
+     So JSX is just syntactic sugar for React.createElement.
+
+📦 What does React.createElement do?
+
+		It creates a React element (virtual DOM node):
+
+			{
+			  type: "h1",
+			  props: {
+				children: ["Hello React ", varb]
+			  }
+			}
+	This virtual element describes what you want to show in the UI.
+
+🧠 What happens during rendering?
+
+		This line:
+		ReactDom.render(element, document.getElementById('root'));
+		Does:
+		
+		Takes the REACT VIRTUAL DOM element
+		Converts it into real HTML DOM (<h1>Hello React name</h1>)
+		Inserts it inside the #root element in your HTML
+		
+-----------------------------------------------------------------
+
+2)React JS is used to create single-page applications (SPAs).
+  it will not reload for every click, render the required component for each click without reload the entire page.
+
+It is known for its COMPONENT-BASED ARCHITECTURE which allows you to create reusable UI components, 
+making complex web applications easier to manage and maintain.
+
+3)To create new project use this command: 
+
+  npx create-react-app my-react-app
+
+Installing react, react-dom, and react-scripts with cra-template...
+
+
+
+how jsx works:
+---------------
+
+import ReactDom from 'react-dom';
+const varb = "name"
+const element = (<h1>Hello React {varb}</h1>);
+
+ReactDom.render(element,document.getElemetnById('root'));
+
+
+import React, {useState} from 'react';
+
+function App(){
+  const click = useState("initaila value for click");
+   return (
+    <h1>Welcome to {click  /* comment */}<h1>;
+   );
+ }
+ 
+ export default App;
+ -------------------------------------------------------------------------------------------
+ What is useState?
+
+useState is a function provided by React that lets your component remember values between renders.
+
+Example:
+
+import React, { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Count: {count}
+    </button>
+  );
+}
+ 
+
+ --------------------------------------------------------------------------------------------
+ 
+ Babel 
+ 
+   is a powerful javascript compiler that play a significant role in reactjs applications.
+   it allows developers to write modern javascript es6+ and jsx code that can be transformed into 
+   code that runs seamlessly across different browsers.
+   
+   Babel : backwards compatible version of javascript that can run in older browsers. allows compatibility issues
+        across different browsers.
+		
+   ReactJS Virtual DOM is an in-memory representation of the DOM: DOM refers to the Document Object Model
+        that represents the context of XML or HTML documents as a tree structure so that programs can be read
+        accessed and changed in the document structure ,style and content	
+
+   
+   Virtual DOM: 
+        it a copy of actual object. 
+        it perform reconcillation: reconcillation is nothing but changing the required part or (node);		
+         exampel : when i click button the element in span node will be incresing by 1 
+		 
+		 
+	ReactDom: 
+       The Virtual DOM can be referred to as a copy of the actual DOM representation that is used to 
+	   hold the updates made by the user and finally reflect it over to the original Browser DOM at once consuming much lesser time. 	
+   
+   render(): render a single React Component or several Components wrapped together in a Component or
+   a div element.
+   
+   
+   --------------------------------------------------------------------------------------------------------------------------------------
+   
+   React functinal compent example: 
+   
+   function App(){
+ 
+    function Showlist(props){
+        const one = props.mlist.map((v)=>{
+            return <li>{v}</li>
+        })
+       
+       return <ul>{one}</ul>
+    }
+
+    function Showlist1(props){
+       
+        const one = props.nlist.map((v)=>{
+            return <li>{v}</li>
+        })
+       
+       return <ul>{one}</ul>
+}
+
+        const mlist = [1,2,3,4,5];
+        const nlist = [6,7,8,9,10];
+
+return <div>
+    <Showlist mlist={mlist} ></Showlist>
+    <Showlist1 nlist={nlist} ></Showlist1>
+</div>
+}
+
+--------------------------------------------------------------------------------------------------------------
+Handling React Forms
+--------------------
+--------------------
+In HTML the HTML DOM handles the input data but in react the values are stored in state variable and 
+form data is handled by the components.
+
+
+import React from 'react';
+import ReactDOM from 'react-dom';
+
+class App extends React.Component{
+   change(event) {
+      console.log(event.target.value)
+   }
+    render(){
+
+        return <div>
+            <form>
+                <li><input type="text" onChange={this.change}/></li>
+            </form>
+        </div>
+    }
+}
+
+export default App;
+
+--------------------------------------------------------------------------------------------------------
+
+props: props is used to transfer data from one component to another componet:
+
+
+uni parent to child
+
+import React from 'react'; 
+
+export class ParentToChildCompont extends React.Component{
+ state = {
+  age:10;
+  name:"srinu"
+ }
+ 
+ render(){
+   return (
+    <div>
+	  <Child age={this.state.age} name={this.state.name} />
+	</div>
+   
+   )
+ }
+}
+
+child.js
+--------
+class Child extends React.Component{
+  render(){
+    return(<div>
+	 <p>Name:{}</p>
+	 <p>Age:{this.props.age}</p>
+	</div>)
+  }
+}
+
+---------------------------------------------------------------
+
+CHILD TO PARENT:
+----------------
+
+
+import React from 'react';
+
+import Child from './test';
+
+class App extends React.Component {
+    state = {
+    }
+    recieve = (age, name) => {
+        this.setState({
+            age: age,
+            name: name
+        });
+
+    }
+    render() {
+        return (
+            <div>
+                <p>{this.state.age}</p>
+                <p>{this.state.name}</p>
+                <Child parentFun={this.recieve} />
+            </div>
+        )
+    }
+}
+
+export default App;
+
+import React from 'react';
+
+class Child extends React.Component {
+   state = {
+    age :1,
+    name: "ram"
+   }
+   
+   /* Binding sendDataFromChild:
+In the original code, sendDataFromChild is called on a button click. Without binding,
+ the this inside sendDataFromChild doesn't point to the Child instance.
+Converting sendDataFromChild to an arrow function automatically binds "this" to the instance.
+**/
+   sendDataFromChild =()=>{
+    this.props.parentFun(this.state.age,this.state.name)
+   }
+
+    render(){
+    return(<div>
+        <button onClick={this.sendDataFromChild}>sendData</button>
+    </div>)
+
+    }
+}
+
+export default Child;
+
+---------------------------------------------------------------------------------------------------
+
+React Life cycle :
+
+
+class LifeCycleExample extends React.Component {
+
+🔹 constructor()  //--Initializes state /Bind methods  /Runs only once (before first render)
+  constructor(props) {
+    super(props);
+    console.log("constructor");
+  }
+//---------------------Runs after component is first added to the DOM /Best place for: API calls//Subscriptions//Timers
+  componentDidMount() {
+    console.log("componentDidMount");
+  }
+//------------------Decide if component should re-render //Return false to stop re-rendering
+  shouldComponentUpdate(nextProps, nextState) {
+    console.log("shouldComponentUpdate");
+    return true; // allow update
+  }
+  
+//-------------------Runs after any update in state or props //Useful for reacting to changes (API calls based on updated data)  
+  componentDidUpdate(prevProps, prevState) {
+    console.log("componentDidUpdate");
+  }
+//-------------------Cleanup before component is removed  //Example: Clear intervals//Remove event listeners
+  componentWillUnmount() {
+    console.log("componentWillUnmount");
+  }
+//-----------------🔹 render()  --Returns UI---Runs on every update
+  render() {
+    console.log("render");
+    return <h1>Lifecycle Example</h1>;
+  }
+}
+
+
+                    ┌───────────────────────────┐
+                    │        constructor()       │
+                    └──────────────┬────────────┘
+                                   │
+                                   ▼
+                           ┌────────────┐
+                           │  render()  │
+                           └────────────┘
+                                   │
+                                   ▼
+                     ┌───────────────────────────┐
+                     │    componentDidMount()     │
+                     └───────────────────────────┘
+                                   │
+                                   ▼
+                    (Component is now on screen)
+                                   │
+     ┌──────────────────────────────────────────────────────────┐
+     │                       Any Update?                        │
+     └──────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+                  ┌───────────────────────────────┐
+                  │   shouldComponentUpdate()     │
+                  └───────────────────────────────┘
+                                   │
+                                   ▼
+                           ┌────────────┐
+                           │  render()  │
+                           └────────────┘
+                                   │
+                                   ▼
+                   ┌──────────────────────────────┐
+                   │     componentDidUpdate()      │
+                   └──────────────────────────────┘
+                                   │
+                                   ▼
+                 (Component updates again and again)
+                                   │
+                                   ▼
+                     ┌───────────────────────────┐
+                     │   componentWillUnmount()   │
+                     └───────────────────────────┘
+
+
+------------------------------------------------------
+Router: 
+
+function AppRoutes(){
+  <Routes>
+  <Route path="./login"> element={</LoginComponent>} />
+   <Route path="./dashboard"> element={</DashboardComponent>} />
+  </Routes>
+}
+
+function App(){
+  <Router><AppRoutes></Router>
+}
+
+exprt default App;
+
+
+----------------------------------------------------------------------------------------------
+
+Hook:
+-----
+A Hook in React is a special function that lets you use React features (like state, lifecycle, side-effects) inside function components, 
+without writing class components.
+
+Simple rule to remember:
+------------------------
+
+Hooks are functions that start with use and must be called at the top level of a component.
+
+🔹 Most common React Hooks
+Hook	    What it does
+
+useState:	Stores data (state)
+=================================
+
+const [name, setName] = useState("Suresh");
+
+name → current value
+
+setName → updates the value
+
+
+useEffect :	Runs side effects (API calls, timers):
+-------------------------------------------------
+Basic syntax
+useEffect(() => {
+  // code runs here
+}, []);
+
+useEffect(() => {
+  console.log("Component loaded");
+}, []);
+Runs once when component loads.
+
+API calls
+
+timers
+
+event listeners
+
+console logs
+
+updating document title
+
+Example 1: Runs once (on page load)
+useEffect(() => {
+  console.log("Component mounted");
+}, []);
+
+
+🧠 [] = dependency array
+➡ means run only once
+
+🔹 Example 2: Runs when value changes
+useEffect(() => {
+  console.log("Name changed:", name);
+}, [name]);
+
+
+Runs whenever name changes.
+
+🔹 Example 3: Runs on every render
+useEffect(() => {
+  console.log("Runs every time");
+});
+
+
+⚠️ Usually NOT recommended.
+
+🔹 Real-life example (API call)
+useEffect(() => {
+
+  fetch("https://jsonplaceholder.typicode.com/users")
+    .then(res => res.json())
+    .then(data => console.log(data));
+}, []);
+
+
+✔ Runs once
+✔ Fetches data
+
+🔹 Cleanup function (important)
+
+Used for:
+
+removing event listeners
+
+clearing intervals
+
+cleanup before unmount
+
+useEffect(() => {
+  const timer = setInterval(() => {
+    console.log("Running...");
+  }, 1000);
+
+  return () => {
+    clearInterval(timer);
+  };
+}, []);j
+
+
+-----------------------------------------------
+useContext	Share data globally
+useRef	Access DOM / store mutable value
+useMemo	Optimize calculations (PREVENVT RE-RENDER THE COMPONENT)
+useCallback	Optimize functions (PREVENVT RE-RENDER THE COMPONENT)
+
+----------------------------------------------------
+
+🔹 1. What is a Hook (simple meaning)
+
+A hook is just a special function that lets you use React features like:
+
+state
+
+lifecycle
+
+side effects
+
+shared logic
+
+👉 inside function components
+--------------------------------------------------------
+🔹 2. Why hooks exist
+
+Before hooks 👇
+You had to use class components for state & lifecycle.
+
+After hooks ✅
+You can do everything inside normal functions.
+------------------------------------------------------
+🔹 3. Rules of Hooks (VERY IMPORTANT)
+✅ Rule 1: Call hooks only at the TOP LEVEL
+
+❌ Don’t use inside:
+
+loops
+
+conditions
+
+nested functions
+
+✅ Correct:
+
+useState();
+useEffect();
+
+
+❌ Wrong:
+
+if (x) {
+  useState(); // ❌
+}
+==========================================================
+4. Built-in Hooks (most used)
+🔸 useState → store data
+const [count, setCount] = useState(0);
+
+🔸 useEffect → side effects
+
+Runs when component loads or updates.
+
+useEffect(() => {
+  console.log("Component loaded");
+}, []);
+
+🔸 useRef → store value without re-render
+const inputRef = useRef(null);
+
+🔸 useContext → global data sharing
+const value = useContext(MyContext);
+==============================================================
+🔹 5. What is a Custom Hook?
+
+A custom hook is just a function that starts with use
+and uses other hooks inside it.
+
+✅ Example: useCounter
+import { useState } from "react";
+
+function useCounter() {
+  const [count, setCount] = useState(0);
+
+  const increment = () => setCount(count + 1);
+  const decrement = () => setCount(count - 1);
+
+  return { count, increment, decrement };
+}
+
+Using it in a component:
+function Counter() {
+  const { count, increment, decrement } = useCounter();
+
+  return (
+    <>
+      <button onClick={decrement}>-</button>
+      <span>{count}</span>
+      <button onClick={increment}>+</button>
+    </>
+  );
+}
+
+🔹 6. Why use custom hooks?
+
+✅ Reuse logic
+✅ Cleaner components
+✅ Easier testing
+✅ Avoid duplication
+
+🔹 7. Simple real-world custom hook
+useForm
+function useForm(initialState) {
+  const [formData, setFormData] = useState(initialState);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  return { formData, handleChange };
+}
+
+Use it:
+const { formData, handleChange } = useForm({
+  name: "",
+  email: "",
+  agree: false
+});
+
+🧠 Mental model
+
+Hooks = reusable logic containers
+
+✅ Summary
+Concept	Meaning
+Hook	Function that uses React features
+useState	Stores data
+useEffect	Runs side effects
+Custom Hook	Reusable logic
+Rules	Top-level only, inside components
+
+import { useRef, useState } from "react";
+
+export default function App() {
+  const countRef = useRef(0);
+  const [count, setCount] = useState(0);
+
+  const increase = () => {
+    countRef.current += 1;
+    console.log("Ref:", countRef.current);
+  };
+
+  return (
+    <>
+      <h2>useRef vs useState</h2>
+{countRef.current}
+      <button onClick={increase}>Increase Ref</button>
+      <br /><br />
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase State
+      </button>
+
+      <p>State value: {count}</p>
+    </>
+  );
+}
+======================================================================================
+onchange();
+
+The reason you cannot type in the input fields is that you have created Controlled Components by setting the value prop,
+ but you are not calling your handleChange function to update the state. 
+In React, if an input has a value but no onChange handler, the value is "locked" to whatever is in your state. 
+Mistakes in your code:
+Missing onChange: You must add onChange={handleChange} to every input.
+Missing const: You must declare handleChange and handleSubmit with const or let inside a functional component.
+Missing preventDefault(): Without this, the page will refresh on submit, clearing your console. 
+===============================================================
+
+useState works only inside components not in service file,its used to write javascript logic
+==================================================================
+
+⚠️ Vite vs CRA (Interview Tip)
+Feature	Vite	CRA
+Speed	⚡ Very fast	🐢 Slower
+Build Tool	ESBuild	Webpack
+Recommended	✅ Yes	❌ Legacy
+Port	5173	3000
+================================
+
+❌ What’s Wrong?
+<button onClick={editIndex(i)}>Edit</button>
+
+❌ Problem
+
+editIndex(i) is executed immediately during render
+
+onClick expects a function reference
+
+Result: edit runs without clicking
+
+Why This Works (Interview Explanation)
+
+onClick must receive a function
+
+() => editIndex(i) creates a function
+
+Function executes only when clicked
+
+🎯 Interview One-Liner
+
+“In React, event handlers must be passed as functions, not executed during render.”
+===================================================================
+
+Props vs State (Clear & Practical)
+🔑 One-line difference (MEMORIZE)
+
+State is owned and changed by the component.
+Props are received and never changed by the component.
+
+State:
+======
+What is State?
+
+Data inside a component
+
+Can change over time
+
+When state changes → component re-renders
+
+When to use State:
+-----------------
+Form input values
+
+API response
+
+Toggle flags (edit mode, loading)
+
+Anything that changes UI
+
+Props
+What are Props?
+------------------
+Data passed from parent to child
+
+Read-only
+
+Child cannot modify props
+
+Example
+<UserList users={users} onEdit={handleEdit} />
+
+
+✔ users is state in App
+✔ users becomes props in UserList
+
+================================================
+🧠 CONTROLLED VS UNCONTROLLED COMPONENTS (REACT)
+🔑 ONE-LINE DIFFERENCE (MEMORIZE)
+
+Controlled components are driven by React state.
+Uncontrolled components are driven by the DOM itself.
+
+1️⃣ Controlled Component ✅ (Most Used)
+What it means
+
+React controls the input value
+Input value comes from state
+
+Every change goes through onChange
+
+Example (Your UserForm – Controlled)
+const [form, setForm] = useState({ uname: "", mob: "" });
+
+<input
+  name="uname"
+  value={form.uname}
+  onChange={handleChange}
+/>
+
+useState → re-renders UI
+useRef → does NOT re-render
+
+Flow
+User types
+→ onChange fires
+→ setForm()
+→ re-render
+→ value updated
+
+✅ Pros
+
+Single source of truth
+
+Easy validation
+
+Predictable behavior
+
+Required for complex forms
+
+❌ Cons
+
+Slightly more code
+
+More re-renders (usually negligible)
+
+2️⃣ Uncontrolled Component ⚠️ (Less Used)
+What it means
+
+DOM manages input value
+
+React does not track changes
+
+Use ref to read value
+
+Example (Uncontrolled)
+const inputRef = useRef();
+
+<input ref={inputRef} />
+
+<button onClick={() => console.log(inputRef.current.value)}>
+  Submit
+</button>
+
+Flow
+User types
+→ DOM stores value
+→ React reads value only when needed
+
+✅ Pros
+
+Less code
+
+Slightly better performance
+
+❌ Cons
+
+Hard validation
+
+Hard to debug
+
+Not scalable
+
+🧭 When to use what?
+Scenario					Use
+Forms with validation:		Controlled ✅
+Dynamic forms:				Controlled ✅
+Simple one-time input:		Uncontrolled
+Legacy HTML integration:	Uncontrolled
+
+🧠 Decision Rule (Remember Forever)
+-----------------------------------
+Need validation / dynamic UI?
+→ Controlled
+
+Just read value once?
+→ Uncontrolled
+
+========================================================
+
+🧠 How to prevent unnecessary re-renders in React
+
+FINAL RULE (Remember Forever)
+
+React.memo only skips renders when props references stay the same
+
+🧠 Fix requires TWO things
+1️⃣ React.memo
+
+👉 Tells React:
+
+“Don’t re-render this child if props didn’t change”
+
+2️⃣ useCallback
+
+👉 Ensures:
+
+“The function prop reference does NOT change”
+================================================================
+🧠 INTERVIEW-READY ONE-LINE ANSWER
+
+JSX does not support if statements. Use logical &&, ternary ?:, or move logic outside JSX.
+
+<ul>
+  {addChildren.length > 0 &&
+    addChildren.map((v, i) => (
+      <li key={i}>{v}</li>
+    ))}
+</ul>
+
+==========================================================================
+
+const API = axios.create({
+    baseURL: "http://localhost:3000",
+    withCredentials:true, // VERY IMPORTANT FOR SESSION COOKIES
+});
+
+=====================================================================
+
+Simple rule (remember this 🔥)
+
+If it “fetches and displays” → useQuery
+If it “does something” → Axios
+
+5️⃣ Why useQuery is PERFECT here
+
+✔ Caches per page
+✔ Auto refetch on page change
+✔ Handles loading & error
+✔ Keeps old data while fetching (keepPreviousData)
+
+This is exactly what React Query is meant for.
+====================================================================
+
+What “lazy loading” means (in your app)
+
+Lazy loading = load a file only when it is needed, not at app startup.
+
+Without lazy loading → ALL pages load on first refresh
+With lazy loading → ONLY the visited page loads
+
+import { lazy, Suspense } from "react";
+
+const Login = lazy(() => import("../pages/Login"));
+const Register = lazy(() => import("../pages/Register"));
+const Doctors = lazy(() => import("../pages/Doctors"));
+What happens here?
+❌ This does NOT import the file immediately
+
+Instead it tells React:
+
+“Hey, when someone actually needs this component, THEN fetch this file.”
+
+How browser + React actually execute this
+🔁 App startup (http://localhost:5173)
+1️⃣ Browser downloads:
+
+main.jsx
+
+App.jsx
+
+AppRoutes.jsx
+
+2️⃣ Browser DOES NOT download:
+
+Login.jsx
+
+Register.jsx
+
+Doctors.jsx
+
+👉 These are split into separate JS chunks by Vite.
+Case 1️⃣ User opens /
+Router matches:
+
+<Route path="/" element={<Login />} />
+
+Now React sees:
+
+const Login = lazy(() => import("../pages/Login"));
+At this exact moment:
+
+Browser sends request:
+
+Login.chunk.js
+========================================================
+Mental model (important)
+
+Router → decides which module
+
+lazy() → loads file only when needed
+
+Suspense → shows fallback while loading
+
+SessionGuard → backend protection
+
+Navigate → frontend protection
+==============================================
+
+
+React shows <Suspense fallback="Loading...">
+
+Once file arrives → React renders Login
+====================================================================
+	QUERY PARAM:
+	
+	 <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/user" element={<User />} />
+      </Routes>
+    </BrowserRouter>
+	...........................
+	import { Link } from "react-router-dom";
+
+export default function Home() {
+  return (
+    <div>
+      <Link to="/user?id=10&name=suresh">
+        Go to User
+      </Link>
+    </div>
+  );
+}
+
+------------------OR-----------------
+import { useNavigate } from "react-router-dom";
+
+export default function Home() {
+  const navigate = useNavigate();
+
+  const goToUser = () => {
+    navigate("/user?id=10&name=suresh");
+  };
+
+  return <button onClick={goToUser}>Go to User</button>;
+}
+-----------------------------------
+import { useSearchParams } from "react-router-dom";
+
+export default function User() {
+
+  const [searchParams] = useSearchParams();
+
+  const id = searchParams.get("id");
+  const name = searchParams.get("name");
+
+  return (
+    <div>
+      <h2>User Component</h2>
+
+      <p>ID: {id}</p>
+      <p>Name: {name}</p>
+    </div>
+  );
+}
+===============
+Update Query Param Without Reload
+const [searchParams, setSearchParams] = useSearchParams();
+
+setSearchParams({
+  id: 50,
+  name: "ravi"
+});
+============================
+ nested routes in React Router?:
+ 
+ 👉 Parent component (Dashboard) must contain <Outlet />
+That is where child routes will render.
+
+    <BrowserRouter>
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />}>
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+	===
+	import { Link, Outlet } from "react-router-dom";
+	export default function Dashboard() {
+	  return (
+		<div>
+		  <h2>Dashboard</h2>
+
+		  <nav>
+			<Link to="profile">Profile</Link> |{" "}
+			<Link to="settings">Settings</Link>
+		  </nav>
+
+		  {/* 👇 Child routes render here */}
+		  <Outlet />
+		</div>
+	  );
+
+====
+export default function Profile() {
+  return <h3>Profile Page</h3>;
+}
+=================================================================================
+62. How do you redirect a user in React Router?
+Using <Navigate> component:
+
+<Route path="/old" element={<Navigate to="/new" />} />
+
+=================================================================================
+
+Using index as key causes issues when:
+
+Items are added/removed
+
+Order changes
+
+Inputs exist
+
+Components hold local state
+
+Best Practice
+
+👉 Always use:
+
+database id
+
+uuid
+
+unique field (email, username, etc.)
+
+Golden Rule
+
+Key should represent the ITEM — not its POSITION.
+=====================================================================
+🧠 Concept: Virtualization:
+
+This concept is called Virtualization / Windowing.
+It renders only the visible portion of a large list instead of the entire dataset to improve performance. 
+Libraries like react-window, react-virtualized, and TanStack Virtual implement this.
+=======================
+
+Real World Flow
+
+Without virtualization:
+10,000 items → 10,000 DOM nodes 😱 → browser slow
+
+With virtualization:
+
+10,000 data  
+↓  
+only 12 visible DOM nodes 😎  
+↓  
+smooth scroll
+======
+Instead of rendering ALL items:
+
+✅ Render only items visible on screen
+✅ Reuse same DOM nodes while scrolling
+
+
+import React from "react";
+import { FixedSizeList } from "react-window";
+
+const items = Array.from({ length: 10000 }, (_, i) => "Item " + i);
+
+export default function App() {
+
+  const Row = ({ index, style }) => (
+    <div style={style}>
+      {items[index]}
+    </div>
+  );
+
+  return (
+    <FixedSizeList
+      height={300}      // visible area height
+      width={300}
+      itemSize={35}     // each row height
+      itemCount={items.length}
+    >
+      {Row}
+    </FixedSizeList>
+  );
+}
+===========================================================
+Code										History Behavior
+navigate('/login')							PUSH new page
+navigate('/login', { replace: true })		REPLACE current page
+
+❌ Without replace
+User → /dashboard  
+      ↳ redirect to /login
+
+History:
+[ dashboard, login ]
+
+Back → dashboard → login → dashboard → login 😵
+
+✅ With replace
+User → /dashboard  
+      ↳ redirect to /login (replace)
+
+History:
+[ login ]
+
+Back → exit app 👍
+
+==========================================================
+Avoid Memory Leaks using UseEffect by adding return inside.
+,.,.,.,.,.,.,.,
+ 
+AbortController cancels an ongoing fetch request when a component unmounts, preventing state updates on
+ unmounted components and avoiding memory leaks.
+
+✅ Case 1: useEffect(() => {}, [])
+useEffect(() => {
+  console.log("Effect running");
+
+  return () => {
+    console.log("Cleanup running");
+  };
+}, []);
+
+What happens:
+
+✅ Runs once after component mounts
+
+❌ Does NOT run again (because dependency array is empty)
+
+✅ Cleanup runs when component unmounts
+
+So:
+
+Effect → runs once
+
+Cleanup → runs on unmount
+
+-----------
+🔁 Case 2: With dependencies
+useEffect(() => {
+  console.log("Effect running");
+
+  return () => {
+    console.log("Cleanup running");
+  };
+}, [count]);
+
+What happens:
+
+Runs on mount
+
+When count changes:
+
+Cleanup runs first
+
+Then effect runs again
+
+When component unmounts:
+
+Cleanup runs
+====================================================================
+
+Basic Syntax
+const [state, dispatch] = useReducer(reducer, initialState);
+
+
+state → current state
+
+dispatch → function to send action
+
+reducer → function that decides how state changes
+
+✅ Simple Counter Example
+1️⃣ Step 1: Create Reducer
+function reducer(state, action) {
+  switch (action.type) {
+    case "increment":
+      return { count: state.count + 1 };
+
+    case "decrement":
+      return { count: state.count - 1 };
+
+    default:
+      return state;
+  }
+}
+
+
+Reducer always:
+
+Takes current state
+
+Takes action
+
+Returns new state
+
+2️⃣ Step 2: Use useReducer
+import React, { useReducer } from "react";
+
+function Counter() {
+  const [state, dispatch] = useReducer(reducer, { count: 0 });
+
+  return (
+    <div>
+      <h2>{state.count}</h2>
+      <button onClick={() => dispatch({ type: "increment" })}>
+        +
+      </button>
+      <button onClick={() => dispatch({ type: "decrement" })}>
+        -
+      </button>
+    </div>
+  );
+}
+
+==========================================================================================
+
+🔹 Why use default props?
+
+✔ Avoid errors
+✔ Provide fallback values
+✔ Make components reusable
+✔ Reduce need for condition checks
+
+function Greeting({ name = "Guest" }) {
+  return <h1>Hello {name}</h1>;
+}
+
+<Greeting />
+==================================================
+
+useMemo example: it has dependecy aray , when its value updated only its  rendered or else cant rerender
+
+import React, { useState, useMemo } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const [text, setText] = useState("");
+
+  function expensiveCalculation(num) {
+    console.log("Calculating...");
+    return num * 2;
+  }
+
+  const result = useMemo(() => {
+    return expensiveCalculation(count);
+  }, [count]);                                  // only runs when count changes
+
+  return (
+    <div>
+      <h2>Result: {result}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increment Count
+      </button>
+
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Type here"
+      />
+    </div>
+  );
+}
+
+useCallback: Use useCallback when:
+
+You pass a function to a child component
+And want to avoid unnecessary re-renders
+
+useCallback remembers (memoizes) the function
+It does NOT recreate function on every render
+Helps avoid unnecessary re-renders (especially with React.memo)
+================================================================================================================
+When you SHOULD use useMemo
+
+Use it only when:
+
+✅ Expensive computation
+
+const filteredList = useMemo(() => {
+  return bigList.filter(item => item.active);
+}, [bigList]);
+
+✅ Preventing unnecessary re-renders (with React.memo)
+
+Passing stable references to child components
+Rule of thumb (very important)
+-----------------------------------
+Why too many useMemo can cause issues
+1. Extra overhead
+
+Every useMemo adds: Dependency comparison,Memory usage,Internal bookkeeping
+
+If your computation is cheap, this overhead is more expensive than recalculating
+
+👉 Example (bad use):
+------------------------
+const value = useMemo(() => a + b, [a, b]);
+This is slower than:
+const value = a + b;
+==================================================================
+🚀 One-line explanation (interview ready)
+
+“Internationalization in React is implemented by externalizing UI text into language-specific resources and
+ using an i18n engine like i18next to dynamically render content based on the user’s selected or detected language.”
+
+
+🧩 High-Level Design Summary
+React UI
+   ↓
+Translation Function (t)
+   ↓
+i18n Engine (i18next)
+   ↓
+Language Resources (JSON)
+
+-----------------------------------------------------------
+🔹 Code Splitting (what)
+
+Code splitting is a technique where your app bundle is broken into smaller chunks instead of one big file.
+
+👉 Example: Instead of loading the entire app at once, load only what’s needed for the current page.
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div>Loading page...</div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/settings" element={<Settings />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+
+When a component is “waiting” (for data or lazy-loaded code), React shows a fallback:
+example:
+import React, { Suspense, lazy } from "react";
+
+const Dashboard = lazy(() => import("./Dashboard"));
+
+export default function App() {
+  return (
+    <Suspense fallback={<h2>Loading dashboard...</h2>}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+========================================================================================================
+useReducer is like a simplified version of Redux pattern inside React, but it doesn’t provide global state management or 
+advanced optimizations like Redux.
+
+Feature			useReducer				Redux
+Scope			Local (component)		Global (entire app)
+
+Redux eample:
+=============
+We’ll build a counter app:
+
+Click ➕ → increase count
+Click ➖ → decrease count
+useSelector → reads state
+dispatch → updates state
+
+// store.js  (Create Store)
+------------
+import { configureStore } from '@reduxjs/toolkit';
+import counterReducer from './counterSlice';
+
+export const store = configureStore({
+  reducer: {
+    counter: counterReducer
+  }
+});
+
+// Create Slice (State + Actions)
+-------------------
+// counterSlice.js
+import { createSlice } from '@reduxjs/toolkit';
+
+const counterSlice = createSlice({
+  name: 'counter',
+  initialState: {
+    value: 0
+  },
+  reducers: {
+    increment: (state) => {
+      state.value += 1;
+    },
+    decrement: (state) => {
+      state.value -= 1;
+    }
+  }
+});
+
+export const { increment, decrement } = counterSlice.actions;
+export default counterSlice.reducer;
+
+Connect Redux to React
+----------------------
+// index.js
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import { Provider } from 'react-redux';
+import { store } from './store';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+
+Use in Component
+----------------
+
+// App.js
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { increment, decrement } from './counterSlice';
+
+function App() {
+  const count = useSelector((state) => state.counter.value);
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+      <button onClick={() => dispatch(increment())}>➕</button>
+      <button onClick={() => dispatch(decrement())}>➖</button>
+    </div>
+  );
+}
+
+export default App;
+
+What Happens When You Click Button?
+====================================
+👉 When clicking ➕
+dispatch(increment())
+Flow:
+dispatch(increment())
+Redux sends action → { type: "counter/increment" }
+counterSlice.reducer handles it
+State updates → { value: 1 }
+useSelector detects change
+Component re-renders with new value
+
+Real-world analogy
+===================
+dispatch = Sending request 📤
+reducer = Processing logic 🧠
+store = Database 🗄️
+useSelector = Subscribed listeners 👂
+
+What useSelector actually does internally
+------------------------------------------
+Simplified idea:
+
+const selectedValue = selector(store.getState());
+
+if (selectedValue !== previousValue) {
+  reRender();
+}
+
+👉 It does comparison before re-rendering
+
+------------------------------------------------------------------------------------------------
+Intercpetor use in React:
+
+
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:3000",
+  withCredentials: true, // 🔥 REQUIRED for session cookies
+});
+
+api.interceptors.response.use(
+  res => res,
+  err => {
+    if(err.response?.status === 401){
+      alert("Seesion expired ,Please login again")
+      window.location.reload();
+    }
+    return Promise.reject(err);
+  }
+)
+
+export default api;
+
+=============================================
+import React, { createContext, useState } from 'react';
+export const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(localStorage.getItem('token') || null);
+
+  const login = (t) => {
+    localStorage.setItem('token', t);
+    setToken(t);
+  };
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    
+  };
+  return <AuthContext.Provider value={{ token, login, logout }}>{children}</AuthContext.Provider>;
+};
+-----------------------------------------------------------------
+

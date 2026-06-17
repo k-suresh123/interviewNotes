@@ -1,0 +1,133 @@
+🔹 Real Interview Answer (Short Version)
+unknown:
+
+1️⃣ any → disables type checking ❌ (unsafe)
+
+When you use any, TypeScript stops checking types completely.
+
+let value: any = "hello";
+
+value.toUpperCase();   // ✅ allowed
+value.toFixed(2);      // ✅ allowed (but runtime error
+----------------------------------
+You must check type first:
+
+let value: unknown = "hello";
+
+if (typeof value === "string") {
+  console.log(value.toUpperCase()); // ✅ allowed
+}
+
+unknown is a type-safe alternative to any.
+It allows assigning any value, but prevents usage until the type is narrowed.
+It improves type safety when handling dynamic or external data.
+
+NEVER AND VOID:
+==============
+Real Interview Answer (Short & Perfect)
+
+void means a function completes execution but returns no value (returns undefined implicitly).
+never means a function never completes execution — it either throws an error or runs infinitely.
+void represents absence of return value, while never represents absence of a possible value.
+
+==============================================================================================
+type and interface
+----------------------
+In TypeScript, both type and interface can describe the shape of objects, but they have some important differences.
+
+1. OBJECT DEFINITIONS
+----------------------
+Both can define object structures:
+
+interface User {
+  id: number;
+  name: string;
+}
+
+type UserType = {
+  id: number;
+  name: string;
+};
+
+These behave almost identically.
+
+------------------------------------------
+2. Extending Types
+Interface
+interface Person {
+  name: string;
+}
+
+interface Employee extends Person {
+  employeeId: number;
+}
+-------------------------------------
+Type Alias  ✅ & (intersection)
+type Person = {
+  name: string;
+};
+
+type Employee = Person & {
+  employeeId: number;
+};
+-------------------------------------
+3. Declaration Merging (Major Difference)
+
+Interfaces with the same name are automatically merged:
+
+With type:
+
+type User = {
+  name: string;
+};
+
+type User = {
+  age: number;
+};
+
+❌ Error: Duplicate identifier.
+
+4. Union Types
+-------------------
+Only type can directly create unions:
+
+type Status = "loading" | "success" | "error";
+===========================================================
+tsconfig.json:
+---------------
+
+1. target → Which JavaScript version TypeScript generates
+
+
+target = JavaScript language version (ES5, ES2020, ES2022)
+module = module system (CommonJS, ESNext, NodeNext)
+
+TypeScript Code
+      |
+      | target
+      v
+JavaScript Syntax Version
+      |
+      | module
+      v
+Import/Export Format
+--------------------------------------
+module: "ESNext"
+{
+  "compilerOptions": {
+    "module": "ESNext"
+  }
+}
+
+Output:
+
+import { sum } from "./math";
+
+console.log(sum(1, 2));
+
+Used in modern React, Vite, Angular, and modern Node.js.
+-------------------------------------------------------
+
+null == undefined // true
+typeof null == typeof undefined //false
+ object == undefined //false

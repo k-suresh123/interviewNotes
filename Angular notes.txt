@@ -1,0 +1,1199 @@
+
+Angular Optimization Topics Frequently Asked in Interviews
+--------------------------------------------------------------
+OnPush Change Detection
+trackBy in ngFor
+Lazy Loading
+Virtual Scrolling
+Pure Pipes
+Async Pipe
+Avoid Functions in Templates
+RxJS (debounceTime, switchMap)
+Caching with shareReplay
+AOT / Tree Shaking / Production Build
+
+Angular notes:
+
+1) Angular framework has pre-built methods and techniques
+2)If the user wants to change the color of the website by clicking a button.
+  So we can also do this by using JavaScript.
+  So , in JavaScript we call this Dom manipulation.
+3)use libraries to reduce line of code 
+
+
+Angular supports SPA: A single page application is an app that doesn't need to reload the page during its use, 
+and works within a browser.
+
+folder structure: 
+.angular folder: created at the time of run ng serve, 
+angular.json:
+-------------
+   this is the heart of an angular project.
+   this contains how to compile our application and more details.
+   this contains all the details about our angular application.
+   Where is our assets, what is our stylesheet and angular configuration details and more.
+   
+   
+   COMPONENT: 
+   ----------
+   component: angular is component based frame work, 
+   which includes html ,css(design) and javascript(logic)
+   if we want to show one design to all the pages, have to reuse the same component at all places.
+   
+   how component loads the browser: 
+   
+   when enter the url, its load the index.html file, which consist custom tag,(selector)<app-root></app-root>
+   
+   which load all the components into browser.
+   
+   
+   after angular 15 version, component are standalone :
+   
+   standalone: the component become standalone when its value is true ,it should declare in @component decorator, 
+              selector should mention in index.ts file and component should pass to bootstrap as an argument.
+			  
+   NESTED COMPONENT: 
+             declare component in @component in app.component.ts like below (NavbarComponent)
+							 @Component({
+			  selector: 'app-root',
+			  imports: [RouterOutlet,NavbarComponent],
+			  templateUrl: './app.component.html',
+			  styleUrl: './app.component.css'
+			})	
+
+     app.component.html: declare <navbar> selector in app.component.html
+
+TO WRITE MULTIPLE LINE OF HTML, TEMPLATE and styles : 
+-----------------------------------------
+@Component({
+    selector: 'app-navbar',
+    standalone: true,
+    template: `<h1>Navbar</h1>
+               <h2>Home</h2> 
+               <BUTTON>Logout</BUTTON>`,
+    styles: ` h1{
+              color:red ;
+              background: blue
+            } `
+                        
+})
+
+EASIEST WAY TO CREATE COMPONENT AND ITS RELATED FILES:
+-----------------------------------------------------
+ command: ng generate c header
+ 
+ STRING INTERPOLATION:  Represent with flower brackets {{}}
+  --------------------
+  
+  DATA BINDING: The declared varible value in component.ts file displaying in html within flower brackets, 
+  
+    in string interpolation, writing typescript scope, so we can access the variable .
+	
+ DIFF B/W PROPERTY BINDING AND STRING INTERPOLATION
+ -----------------------------------------------------
+  <button disabled="{{isDisabled}}"> isDisabled value is converted from boolean to string </button><br>
+<button [disabled]="isDisabled"> here property binding take the value as it is from component</button>
+
+<button [class.active]="isActive">active using class binding</button>
+
+class bind with equal operator: 
+class binding
+<button [class.active]="isActive">active using class binding</button>
+<button [class.apple] = "fruitName == 'apple'">fruit</button>
+
+-------------------style binding-----------------------------
+<button [style.background] = "isActive ? 'red' :'green'">click</button>
+
+EVENT BINDING: 
+----------------
+ if you want to perform some kind of action when clicking a button.
+ 
+ <!-- EVENT binding -->
+ <br>
+ <button (click)="buttonclick()">click</button>
+ <br>
+ <input (keyup)="keyEnter($event)" type="text"/>
+ <br>
+ <!-- call function only when enter key is pressed-->
+ <input (keyup.enter)="keyEnter($event)" type="text"/>
+
+< <!-- TEMPLATE Variable -->>
+
+temple varible represent with # symbol , its used for provide htmlinputelement value:
+
+ templateVarible
+ <input (keyup.enter)="templateVarible(user)" #user type="text" id="userid" />
+ 
+ componet.ts:
+ 
+ templateVarible(user: HTMLInputElement){
+    console.log(user);
+    console.log(user.value);
+    console.log(user.id);
+  }
+  
+  ----------------------------------------------------------------
+  TWO WAY DATA BINDING
+ < <!-- SENDING DATA FROM COMPONENT TO HTML, AND HTML TO COMPONENT IS TWO WAY DATA BINDING -->>
+   
+   html:   <input type="text" [value]="userName" (keyup.enter)="updateuser(username)" #username />
+   component.ts logic:  
+   updateuser(username: HTMLInputElement){
+     this.userName = username.value
+  }
+  
+ its represented with [(ngModel)]
+ <input type="text" [(ngModel)]="userName" />
+    <h1>{{userName}}</h1> 
+	
+	ONE WAY DATA BINDING:
+	sending data from component to view example property binding
+	
+	one way data binding example:
+	   # string Interpolation - {{title}}
+	   # Property Binding - [src]
+	   # class Binding - [class.text-red]
+	   # Style Binding - [stype.backgroundColor]
+	two way data binding exampe;
+	   [(ngModel)]
+	   
+	   
+	   --------------------------------------------------------------------------------------
+	   ANGULAR DIRECTIVE: 
+	   
+	   angular directives are classes that add additional behavior to elements in your angular applications.
+	   They allow you to manipulate the Dom, which is the document object model directly.
+	   
+	   So with directives, we can change the appearance, behavior or layout of a Dom element, making our
+       application more dynamic and user friendly.
+	   
+	   SO THERE ARE THREE MAIN TYPES.
+	   ------------------------------
+	   1)The first one is the components directive:(Load view inside the browser)
+
+		So these are the directives with the template.
+		They are the most common directives that you guys are probably already using.
+		When you create components each component manage a part of the HTML for your application.
+		
+		2)structural directives:
+		  
+		  These are the ones that change the structure of the Dom by adding, removing or manipulating elements.
+		  example:  You might have seen them as ngIF or ngFor and ngSwitch but from 17version @if, @for, @switch
+		  
+		 3)attribute directives: 
+		 
+		    So these directives change the appearance of behavior of an element component or another directive so
+			ex: ngStype, ngClass
+			
+			----------------------------------------------------------------------------------------------------
+	NG TEMPLATE:
+	         we recan reuse the container whrever needed
+			1)So guys, think of Ng template as a container for a piece of template code that we want to keep hidden
+			
+			2)Ng template is a powerful tool in angular that allows us to define template content that can be used
+
+             later in our application.
+
+             Unlike regular HTML elements e.g. templates itself will not rendered inside the Dom.
+			 
+			 exampe: <ng-template #callTOAction>
+						<button>Join Now</button>
+					</ng-template>
+
+					<div [ngTemplateOutlet]="callTOAction">
+						<h5>Sidebar</h5>
+					</div>
+
+					<div [ngTemplateOutlet]="callTOAction">
+						<h5>Sidebar2</h5>
+					</div>
+	------------------------------------------------------------------------------------------------------------
+	CHANGE DETECTION: 
+       This change detection would immediately acts and updates the Dom according to the changes in real time.	
+	----------------------------------------------------------------------------------------------------
+    @empty block and for loop all the values:
+	-------------
+	<ul>
+ @for(user of userObj;track user;let i = $index;let userCount = $count;let first = $first;let last = $last;let even = $even;let odd = $odd){
+    <li>{{userCount}}-{{i}}- {{user.name}} - {{user.id}} </li>
+ }  
+ @empty{
+    <li>No Users to Display Empty block</li>
+ }
+</ul>
+
+-------------------------------------------------------------------------------------------
+COMPONENT-RELATION SHIP:
+
+parent - child Relation ship:
+-----------------------------
+
+data flow between parent and child:
+-----------------------------------
+app.component.ts
+
+  passthistochild: string = "iam parent data passing to child";
+    passthistochild1: boolean = true;
+
+app.component.html
+
+<h1> passing data from parent to child</h1>
+<app-child [passthistochild1] ="passthistochild" [passthistochild2] ="passthistochild1"></app-child>
+
+child.component.ts
+---------------------
+
+ class ChildComponent {
+  @Input() passthistochild1 = "";
+  @Input() passthistochild2 :boolean = false;
+}
+
+
+child.component.html
+----------------------
+ <p>{{passthistochild1}}-child works!</p>
+<p>{{passthistochild2}}-child works!</p>
+
+SEND MESSAGE FROM CHILD TO PARENT ::::::::::::::::::::::
+-------------------------------------
+one way:
+========
+
+parent.component.ts:
+
+@ViewChild(ChildComponent) childMessage:any;
+ receivedChildMessage = "";
+ constructor(){
+    console.log(this.childMessage)
+  }
+
+  ngAfterViewInit(): void {
+    this.receivedChildMessage = this.childMessage.childMessage
+  }
+  
+parent.component.html:
+
+<h1>got message from child</h1>
+ <h2>{{receivedChildMessage}}</h2>  
+ 
+ child.component.ts:
+ 
+ export class ChildComponent {
+  childMessage: string = "iam from child";
+}
+
+second way:
+===========
+child.component.html;
+
+<button (click)="sendMessage()">send message</button>
+
+child.component.ts
++=====================
+@Output() messageEvent = new EventEmitter<string>();
+
+  sendMessage() {
+    this.messageEvent.emit(this.childMessage2);
+  }
+  
+parent.html:
+============
+<h1>got message from child</h1>
+ <h2>{{receivedChildMessage}}</h2>
+<app-child (messageEvent) = "receivedChildMessage1($event)"></app-child>  
+
+parent.component.ts
+====================
+ receivedChildMessage1(message:any){
+    this.receivedChildMessage = message
+  }
+  
+  =========================================================================================
+  
+  Ng-content HTML Block:
+  ===========
+     directly sending data from parent to child component
+	 
+parent.component.html:
+
+<app-child [passthistochild1] ="passthistochild" [passthistochild2] ="passthistochild1" (messageEvent) = "receivedChildMessage1($event)">
+  <header header>Data sending directly from parent to child using ng-content</header>
+  <div body><h1>user name</h1></div>
+  <div footer><button>View Profile</button> </div>
+</app-child>	
+
+child.component.html:
+ 
+ <div class="childcomponent">
+    <header><ng-content select='[header]'></ng-content></header>
+    <div class="body"><ng-content select='[body]'></ng-content></div>
+    <footer><ng-content select='[footer]'></ng-content></footer>
+</div>
+
+===================================================================================================
+
+LIFE CYCLE HOOKS:
+==================
+There are 8 Lifecycle hooks:
+
+ngOnInit: called once after the component initialized
+ngOnChanges:called every time an input property changes
+ngDoCheck: called during every change detection run
+ngAfterContentInit: called once after the componets content has been initilized
+ngAfterContentChecked: called after every check of the components content
+ngAfterViewInit: called once after the componets view has been initilized
+ngAfterViewChecked: callled after every check of the componets view
+ngOnDestroy: called just before the component is destroyed.
+
+======================================================================================
+
+ADD OR REMOVE COMPONENT: 
+
+ constructor(private viewContainer: ViewContainerRef){
+    console.log(this.childMessage)
+  }
+
+  loadComponent(){
+    this.viewContainer.createComponent(HeaderComponent);
+  }
+
+  removeComponent(){
+    this.viewContainer.remove();
+	(OR)
+    this.viewContainer.clear();
+  }
+  
+  ===========================================================
+  
+  ngOnChanges triggered when input value is called or changed
+  
+  export class HeaderComponent implements OnChanges{
+
+  @Input() ngchangesInputName = "";
+ 
+  ngOnChanges() {
+    console.log("onchanges triggered")
+  }
+
+  changeName(){
+    this.ngchangesInputName = "hello";
+  }
+}
+  ===========================================================
+  
+ constructor and ngOnInit():
+ 
+ input values are undefined in constructor and 
+ initilized atthe time of ngOnInit()
+ 
+ for constructor: dont access DOM and use only for dependency injection and make it simple
+ 
+ ==============================================
+ ngDoCheck:
+ 
+ custome change detection, complex objects, performane monitoring
+ 
+ ngDocheck triggered only when input value chagnes
+ 
+ ==================================================
+ ngAfterContentInit:
+ ==================
+ 
+  
+  PIPES:
+  =============
+  simply Pipes are a way to transform data directly in your templates. Think of them 
+  as little tools that take in some data, do some processing on it, and then return
+  a nicely formatted output.
+  
+  BUILT IN PIPES: Angular comes with several pipes rigth out of the box.
+  ===============
+  include pipes for formatting dates, numbers , string,and even handling asynchonous data
+  
+  CUSTOM PIPES: some time built in pipes are not enought, need to create your own.
+   custom pipes let you define your own data transformations to specific needs
+   
+   Angular Template ---->data ----> Pipe transform --> Formatted data --> Angular Template
+   
+   UPPDER CASE Pipe
+   ================
+   import { UpperCasePipe } from '@angular/common';
+   
+   <h2>{{showuppercasewithpipe | uppercase}}</h2>
+  <h2>{{showuppercasewithpipe | lowercase}}</h2>
+  <h2>{{showuppercasewithpipe | titlecase}}</h2>
+  
+  NUMBER PIPES:
+  =============
+  <h1>{{12345678 | number }} // 1,234,567.89
+  <h1>{{0.7 | percent}}</h1> // 70%
+  <h1>{{1000 | currentcy}}</h1>
+  <h1>{{1000 | currency : 'INR'}}</h1>
+<h1>{{2000 | currency : 'INR' : 'code'}}</h1>
+<h1>{{2000 | currency : 'INR' : 'symbol'}}</h1>
+<h1>{{ today | date : 'short'}} </h1>
+<h1>{{ today | date : 'medium'}} </h1>
+<h1>{{ today | date : 'long'}} </h1>
+<h1>{{ today | date : 'full'}} </h1>
+<h1>{{ today | date : 'dd/MMM/yyyy'}} </h1>
+<h1>{{ today | date : 'dd/MM/yyyy hh-mm-ss a'}} </h1>
+<h1>{{ today | date : 'dd/MM/yyyy HH-mm-ss a'}} </h1>
+
+ JSON PIPE:
+ ===========
+ <h1>json :{{ userObj | json }}</h1>
+ 
+ SLICE PIPE: 
+ ===========
+   <h1>slice:{{ 'Hello Angular world' | slice : 6 }}</h1>
+<h1>slice:{{ '0123456789' | slice : 6 :8 }}</h1>
+
+CHAINING PIPE: using multiple pipes for single statement
+===============
+ <h1>slice:{{ 'Hello Angular world' | slice : 6 | uppercase }}</h1>
+ 
+ ANGULAR SERVICE: 
+ ==================
+ A service in angular is a class that provides specific functionlity across multiple
+ components in your application. services are designed to handle task like data fetching
+ business logic, logging, or any operation that should be shared across components.
+ 
+ 
+ Dependency Injection: crate the single instance for the service and share the instant to all the component which need.
+ @Injectable(
+   { providedIn : 'root' }
+)
+ With this provided in, we are telling angular that inject this user service in the root level of our
+
+angular application.
+
+
+Angular inerface: its help us to avoid error, maintain consistent.
+
+=============================================================================================================================
+
+Angular Forms: There are two type of forms;
+1) Template driven Form
+2) Reactive Forms
+
+Template driven Form:
+=====================
+
+<input
+  name="email"
+  [(ngModel)]="user.email"
+  #email="ngModel"
+  required>
+[(ngModel)] is used to bind the input value to the component property, 
+while #email="ngModel" is used to access the form control state such as valid, invalid, touched, dirty, 
+and errors for validation messages.
+======================================================
+
+1)way of handling forms where most of the logic and setup are done directly in the template , rather than in the component class.
+
+2)Primarly handles form setup and validation within the HTML temlate using angular directives
+
+to work with ngModel directive ,must have name attribute
+.html
+<div class="form-center" >
+    <form (submit)="formSubmit(f)" #f ="ngForm">
+    <h2> User Form</h2>
+    <input type="text" placeholder="username" name="name" ngModel >
+    <br><br>
+    <input type="Email" placeholder="Email" name="email" ngModel>   
+    <br><br>
+    <input type="text" placeholder="Address" name="address" ngModel>
+    <br><br>
+    <button type="submit">Submit</button>
+</form>
+</div>
+
+.ts
+
+  formSubmit(event:any){
+   // event.preventDefault();
+  console.log("form submitted");
+  console.log(event.value)
+  }
+  
+  ===============================================
+  temlate varable: is below is #fullName  
+  
+  <input type="text" placeholder="Name" name="fullName" ngModel #fullName="ngModel" >
+  
+  <!--
+<div class="form-center" ngform>
+    <form (submit)="formSubmit($event)">
+    <h2> User Form</h2>
+    <input type="text" placeholder="username" name="name" >
+    <br><br>
+    <input type="Email" placeholder="Email" name="email">   
+    <br><br>
+    <input type="text" placeholder="Address" name="address">
+    <br><br>
+    <button type="submit">Submit</button>
+</form>
+</div>
+-->
+
+<div class="form-center" >
+    <form (ngSubmit)="formSubmit(f)" #f ="ngForm">
+    <h2> User Form</h2>
+    <input 
+    type="text" 
+    placeholder="username" 
+    name="fullName" 
+    ngModel 
+    #fullName="ngModel" 
+    (change)="getValue(fullName)" 
+    [class.ng-invalid]="fullName.invalid && fullName.touched"
+    required 
+    minlength="3"
+    maxlength="10"
+    >
+    <div class="alert">
+      @if(fullName.invalid && fullName.touched){
+        @if(fullName.hasError('required')){
+        <p>Full Name is required</p>
+        }
+        @if(fullName.hasError('minlength')){
+        <p>Full Name should be more than 3 characters</p>
+        }
+        @if(fullName.hasError('maxlength')){
+        <p>Full Name should be less than 10 characters</p>
+        }
+      }    
+    </div>
+    <br><br>
+    <input 
+    type="text" 
+    placeholder="Email"
+    ngModel 
+    name="email" 
+    #email="ngModel"
+    required
+    [class.ng-invalid]="email.invalid && email.touched"
+    pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+    > 
+    <div class="alert">
+        @if(email.invalid && email.touched){
+          @if(email.hasError('required')){
+          <p>email Name is required</p>
+          }
+          @if(email.hasError('pattern')){
+          <p>email should be valid</p>
+          }
+        }    
+      </div>
+    <br><br>
+    <textarea
+    placeholder="Address"
+    name="address"
+    ngModel
+    #address="ngModel"
+    required
+    [class.ng-invalid]="address.invalid && address.touched"
+    ></textarea>
+    <div class="alert">
+        @if(address.invalid && address.touched){
+          @if(address.hasError('required')){
+          <p>address  is required</p>
+          }
+        }    
+      </div>
+    <br><br>
+    <button [disabled]="f.invalid">Submit</button>
+</form>
+</div>
+
+=====================================================================================================
+Reactive Forms:
+
+1)What is Reactive Forms & How to use them.
+
+2)How to Validate a Reactive Form?
+
+3)How to get Data From Reactive Form?
+
+4)How to Nest Form Groups?
+
+5)Reactive Form Arrays, Form Builders
+
+6)Custom Form Validators.
+
+1) fromGroup Class ===> Form Tags = ngForm
+2) formCOntrol Class ===> Input Fields = ngModel 
+
+To Register ReactiveFormsModule import ReactiveFormsModule in component.ts file
+
+
+====================================================================================
+
+Reactinv form submit:
+
+ <form [formGroup]= 'form' (ngSubmit)="onSubmit()">
+    <div class="form-group">
+    <input 
+    type="text" 
+    placeholder="Full Name" 
+    class="form-control"
+    name="fullName"
+    formControlName="fullName" 
+    >
+    <div class="alert" *ngIf="fullName.invalid && fullName.touched">
+        <p *ngIf="fullName.hasError('required')">Full Name is required</p>
+        <p *ngIf="fullName.hasError('minlength')">Full Name should be more than 3 characters</p>
+    
+    </div>
+    </div>
+    <br><br>
+    <div class="form-group">
+    <input 
+    type="email" 
+    placeholder="Email"
+    class="form-control"
+    name="email" 
+    formControlName="email"
+    > 
+    <div class="alert" *ngIf="Email.invalid && Email.touched">
+        <p *ngIf="Email.hasError('required')">Email Name is required</p>
+       <p *ngIf="Email.hasError('pattern')">Email is not valid</p>
+    </div>
+    </div>
+    <br><br>
+    <div class="form-group">
+    <textarea
+    cols="30"
+    rows="10"
+    placeholder="Address"
+    class="form-control"
+    name="address"
+    formControlName="address"
+    ></textarea>
+    <div class="alert" *ngIf="Address.invalid && Address.touched">
+        <p *ngIf="Address.hasError('required')">Address Name is required</p>
+    </div>
+    </div>
+    <br><br>
+    <button type="submit"  [disabled]="form.invalid">Submit</button>
+</form>
+
+.ts:
+
+ onSubmit(){
+    console.log(this.form.value);
+  }
+
+===================================================================
+
+Reactive Form array:
+
+  skills : new FormArray
+  
+  <div class="form-group">
+            <input type="text" class="form-control" #skills (keyup.enter)="addSkill(skills)">    
+            </div>
+			
+			
+.ts:
+
+ constructor() {
+    this.form = new FormGroup({
+     skills : new FormArray([])
+    })
+  }
+
+
+ addSkill(skills: HTMLInputElement){
+    (this.form.get('skills') as FormArray).push(new FormControl(skills.value));
+    console.log(this.form.value);
+  }
+}
+===========================================================================================
+Reactiv form builder:
+====================
+			
+constructor(fb: FormBuilder){ 
+
+this.form = fb.group({
+  fullName : ['',[
+    Validators.required,
+    Validators.minLength(3),
+  ]],
+  email: ['',[
+    Validators.required,
+    Validators.pattern(this.emailRegex)
+  ]],
+  contactDetails : fb.group({
+   address : ['',Validators.required],
+   contactNo : ['',[
+    Validators.required,
+    Validators.pattern(this.contactRegex)
+   ]],
+   shippingaddress : ['',Validators.required],
+  }),
+  skills: fb.array([]),
+})
+======================================================================
+
+	ANGULAR ROUTING AND NAVIGATION:
+	=================================
+	
+	1) What is Angular Routing & Navigation ?
+	2) How to implements an angular routing From Scratch
+	3) How to pass Router parameters & Query Parameters?
+	4) What is Observable & How to use that?
+	5) How to get Route parameters & Query Parameters?
+	6) How to Navigate routers programmatically?
+	
+	3 steps to implements Router:
+	=============================
+	1) Configure the Routes
+	2) Add Routre-outlet
+	3) Add Navigation Link Paths.
+	
+	
+	-------------------------------------------------------------------------------------
+	
+	how to create project with app.module , (statndalone false):
+	
+	
+	command: ng new ang-route --no-standalone
+	
+	app.componet.html:
+	
+	<button routerLink="/posts">Load Component</button>
+<router-outlet></router-outlet>
+	
+	add path for load componetn in browser: 
+	
+	  imports: [
+    BrowserModule,
+    RouterModule.forRoot([
+      {
+        path: 'posts',
+        component: PostlistComponent
+      }
+    ])
+  ],
+  
+  ==============================================
+  
+  base url is available in index.html :<base href="/">
+  
+  index.html
+  ============
+  <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AngRoute</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+========================================================
+	<button routerLink="">Home Component</button>
+	<button routerLink="/posts">Load Component</button>
+	<a routerLink ="/post">Post list</a>
+	<a href ="/post">Post list</a>
+	
+	diffrence between href and routerLink , href will load or refresh the browser but routerLink only replace the component.
+	
+	======================================================
+  ANGULAR ROUTER PARAMETER VARIBLE:
+===================================  
+	created path in app.module in imports: [
+	  {
+        path: 'post/:id',
+        component: SinglepostComponent
+      }
+	]
+	
+	postlist.component.html;
+	------------------------
+	
+	<div *ngFor="let post of posts; let index = index">
+    <h2>{{post.title}}</h2>
+    <button [routerLink]="['/post',index]">View Content</button>
+</div>
+
+now url is as like this: http://localhost:4200/post/0
+
+================================================================
+
+GET ROUTER PARAMETER:
+====================
+	
+now url is as like this: http://localhost:4200/post/0
+
+export class SinglepostComponent implements OnInit{
+   constructor(private route: ActivatedRoute){}
+
+   ngOnInit(): void {
+     this.route.paramMap.subscribe(value =>{
+      let id = value.get('id');
+      console.log(id)
+     })
+   }
+}
+
+===========================================================================
+
+Observable:
+An observable will continuously observe a set of stream data & automatically update or track that sequence of data
+ whenever there is something changed.
+ 
+ OR--
+ 
+ An Observable is a sequence of data that is emitted data asynchronously or synchonosly over a time of period.
+ 
+ export class AppComponent implements OnInit {
+  title = 'ang-route';
+  constructor(){}
+  ngOnInit(): void {
+    const obsTest =  new Observable( observer => {
+       console.log('printed from observable')
+    }).subscribe()     
+  }
+}
+u
+next():
+=======
+   to return some value from observalbe use tha next funciton
+   
+   ex: normal funciton retunrn
+   
+   const obsTest = function(){
+    return 'Return From Function'
+   }
+   
+   const returnData = obsTest();
+   console.log(returnData);
+   
+   
+   sama way observalbe: 
+   
+    const obsTest = new Observable(observer => {
+	   observer.next('Returned From Observable')
+	   observer.next('Second Returned From Observable')
+       observer.next('Third Returned From Observable')
+	}).subscribe( value => {
+	console.log(value)
+	})
+	
+	difference between normal function and observable:
+	
+	as per normal function can't return more than once but observable next method returns number of times
+   
+   
+ ====================================================
+ 
+ synchoronous vs asynchronous;
+ ============================
+ 
+ Synchronous code is executed in sequence -each statement waits for the previous statment to finish before executing
+ 
+ Asynchronous code does nt have to wait to execute the previous code completely this can continue to run.
+ 
+ so we can use observable synchonosly or asynchronously
+ 
+ 
+ 
+    const obsTest = new Observable(observer => {
+      observer.next('Returned From Observable')
+       setTimeout(()->{
+	   observer.next('This is From Timeout func')
+	   })
+      observer.next('Third Returned From Observable')
+     }).subscribe( value => {
+     console.log(value)
+     })
+	 
+	 =================================================================
+	 
+	 observable subscriber and unsubscriber:
+	 
+	 obsTest.unsubscribe();
+	 
+	 ===============================================================
+	 
+	 How to pass mutiple paramenter:
+	 ================================== 
+	   {
+        path: 'post/:id/:title', //mutiple query parameters
+        component: SinglepostComponent
+      }
+	  
+	  <div *ngFor="let post of posts; let index = index">
+    <h2>{{post.title}}</h2>
+    <button [routerLink]="['/post',index,post.title]">View Content</button>
+</div>
+
+  ngOnInit(): void {
+     this.route.paramMap.subscribe(value =>{
+      let id = value.get('id');
+      let title= value.get('title');
+      console.log(id)
+      console.log(title)
+     })
+   }
+   
+   =====================================
+   
+   QUERY PARAMETER:
+   ================
+   
+   For router parameter ,parameter is not optional 
+   but in query param is sending param is optional
+   
+   SEPARATE FIRL FOR ANGULAR ROUTING:
+   ==================================
+   
+   To generate route moudle and to register with app module use below command:
+   >ng g module app-routing --module app --flat
+   
+   NAVIGATE ROUTER PROGRAMATICALLY:
+   ================================
+    onSubmit(){
+    // this.router.navigate(['/posts']);
+    // this.router.navigate(['/post',1,'postTitle']);
+    this.router.navigate(['/posts'],{queryParams:{page:1,orderBy:'newest'}});
+  }
+   
+   
+   WILD CARD ROUTER:
+   ================
+   
+   const routes: Routes = [
+  { path: '', component: HomeComponent },
+  { path: 'posts', component: PostlistComponent },  
+  { path: 'post/:id/:title', component: SinglepostComponent },
+  { path: "**", component: FileNotFoundComponent } //alway make sure it should be last
+];
+
+=============================================================================================================================
+
+Quick comparison (two lines)
+
+Standalone: Component is self-contained—no module declaration needed.
+
+Non-standalone: Component must be declared inside a module (NgModule).
+
+🟢 Standalone (Modern Angular)
+
+A standalone component is a component that does not belong to an NgModule and can be used or routed directly on its own. 
+It declares its own dependencies (modules, services, directives, pipes) inside itself and works independently.
+
+🔵 Without Standalone (Classic NgModule-Based Angular)
+
+In the traditional Angular style, every component must be declared inside an NgModule.
+ Modules group related components, services, and pipes into a container that Angular uses for compilation and dependency management.
+ 
+ 
+ Q: In a standalone Angular application, are all components bootstrapped?
+-------------------------------------------------------------------------
+Answer:
+
+No. Only the root component (typically AppComponent) is bootstrapped using bootstrapApplication().
+ Other standalone components are instantiated through routing, component composition, or dynamic loading
+ 
+ 1. Change Detection Optimization (Most Important)
+ =================================================
+ OnPush Change Detection
+
+Default Angular checks all components when data changes.
+
+@Component({
+  selector: 'app-user',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+
+Benefits:
+
+Reduces unnecessary re-rendering
+Similar goal to React memoization
+
+2. TrackBy in ngFor
+-----------------------
+Without trackBy, Angular recreates DOM elements.
+
+<li *ngFor="let user of users; trackBy: trackById">
+  {{user.name}}
+</li>
+trackById(index: number, user: any) {
+  return user.id;
+}
+
+-------------------------------------------
+3. Virtual Scrolling
+
+For thousands of records.
+
+<cdk-virtual-scroll-viewport itemSize="50">
+  <div *cdkVirtualFor="let item of items">
+    {{item}}
+  </div>
+</cdk-virtual-scroll-viewport>
+
+Only visible rows are rendered.
+
+Equivalent to React virtualization libraries.
+------------------------------------------
+7. Avoid Function Calls in Template
+
+Bad:
+
+{{ getFullName(user) }}
+
+Runs on every change detection.
+
+Good:
+
+{{ user.fullName }}
+
+or use a pipe.
+
+8. Standalone Components
+--------------------------
+Angular 15+
+------------
+@Component({
+  standalone: true
+})
+
+Benefits:
+
+Smaller bundles
+Faster builds
+Better tree shaking
+9. Route Preloading
+
+Load modules in background.
+
+RouterModule.forRoot(routes, {
+  preloadingStrategy: PreloadAllModules
+});
+
+Improves navigation speed.
+
+10. Bundle Size Optimization
+-----------------------------
+Tree Shaking
+AOT Compilation
+Production Build
+ng build --configuration production
+
+Angular performs:
+
+Minification
+Dead code removal
+Optimization
+11. RxJS Optimization
+
+Use operators:
+
+debounceTime(300)
+distinctUntilChanged()
+switchMap()
+==================================================================
+
+Before (NgModule)						After (Standalone)
+-----------------						-------------------
+Components declared in declarations		Components marked standalone: true
+Requires AppModule						No AppModule required
+Uses bootstrapModule()					Uses bootstrapApplication()
+Feature modules common					Components can be imported directly
+More boilerplate						Less boilerplate
+Harder lazy loading						Easier lazy loading
+-----------------------------------------------------------------------
+
+import { CommonModule } from '@angular/common';
+
+@Component({
+  standalone: true,
+  imports: [CommonModule],
+  template: `<div *ngIf="show">Hello</div>`
+})
+export class UserComponent {}
+
+The component imports its own dependencies.
+
+Interview Answer (Short)
+-------------------------
+Before Angular Standalone Components, every component had to be declared inside an NgModule, 
+and applications were bootstrapped through AppModule. 
+After Standalone Components were introduced, components, directives, and 
+pipes can be created independently using standalone: true, imported directly into other components,
+and the application can be bootstrapped using bootstrapApplication(),
+reducing boilerplate and simplifying lazy loading and application structure.
+
+----------------------------------------------------------------------------
+
+EXAMPLE:
+
+main.ts
+import { bootstrapApplication } from '@angular/platform-browser';
+
+bootstrapApplication(AppComponent);
+
+===================================================================================
+optimized techniques:
+--------------------
+9. Route Preloading
+
+PreloadAllModules: is an Angular optimization technique that 
+-----------------
+loads lazy-loaded modules in the background after the application starts.
+
+Without preloading:
+------------------
+User clicks "Users" page → Angular downloads UsersModule → page opens (small delay).
+
+With PreloadAllModules:
+----------------------
+
+App loads Home page first.
+Angular silently downloads UsersModule and AdminModule in the background.
+When user navigates later, pages open instantly.
+
+
+Example:
+-------
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes, PreloadAllModules } from '@angular/router';
+
+const routes: Routes = [
+  {
+    path: '',
+    loadChildren: () =>
+      import('./home/home.module').then(m => m.HomeModule)
+  },
+  {
+    path: 'users',
+    loadChildren: () =>
+      import('./users/users.module').then(m => m.UsersModule)
+  },
+  {
+    path: 'admin',
+    loadChildren: () =>
+      import('./admin/admin.module').then(m => m.AdminModule)
+  }
+];
+
+@NgModule({
+  imports: [
+    RouterModule.forRoot(routes, {
+      preloadingStrategy: PreloadAllModules
+    })
+  ],
+  exports: [RouterModule]
+})
+export class AppRoutingModule {}
+
+------------------

@@ -1,0 +1,272 @@
+
+KUBERNET NOTES:
+=================
+
+In Kubernetes, a cluster is the entire system (group of machines) that runs your containerized applications.
+
+Simple meaning
+
+A Kubernetes cluster = collection of servers (nodes) managed together to run apps.
+
+Kubernetes architecture consists of a 
+Control Plane that manages cluster state and Worker Nodes that run containerized applications. 
+The API server acts as the entry point, 
+etcd stores state, 
+scheduler assigns pods,
+controllers maintain desired state, and
+kubelet ensures containers run correctly on worker nodes.
+
+🚀 Kubernetes Architecture Explained (Simple + Technical)
+=============================================================
+
+Kubernetes (K8s) architecture mainly has 2 major parts:
+
+1️⃣ Control Plane (Master)
+2️⃣ Worker Nodes 
+
+1️⃣ Control Plane (Brain of Kubernetes):
+======================================
+1.kube-apiserver, 2.etcd, 3.kube-scheduler, 4.kube-controller-manager
+
+This manages the cluster. It decides what should run, where it should run, and keeps the cluster healthy.
+
+Core Components:
+🔹 1. kube-apiserver:
+		Entry point of Kubernetes
+		All requests (kubectl, UI, CI/CD, etc.) go through this
+		Validates and processes REST API requests
+
+👉 Example:
+When you run:
+		kubectl apply -f deployment.yaml
+		It talks to kube-apiserver
+
+🔹 2. etcd
+Distributed key-value database
+Stores cluster state
+Stores: Pods,Deployments,Secrets,ConfigMaps,Nodes info
+
+If etcd is lost → cluster state is lost.
+
+🔹 3. kube-scheduler
+
+Decides which node a Pod should run on
+Checks:CPU,memory,Node conditions,Taints/Tolerations
+
+Example: “This pod needs 2 CPU, which node has free CPU?”
+
+🔹 4. kube-controller-manager
+
+Runs multiple controllers: Node Controller,ReplicaSet Controller,Deployment Controller,Endpoint Controller
+Example:
+If you say:
+replicas: 3
+Controller ensures 3 pods are always running
+If one crashes → new one is created automatically.
+
+2️⃣ Worker Nodes (Where Apps Run)
+================================
+Worker nodes actually run your applications.
+
+Each worker node has:
+🔹 1. kubelet 🔹 2. kube-proxy 🔹 3. Container Runtime
+
+🔹 1. kubelet
+Agent running on each node,Talks to control plane,Ensures containers are running properly
+Example: If a container crashes → kubelet restarts it
+
+🔹 2. kube-proxy : Manages network rules for Pod communication.
+Handles networking,Manages Service IP routing,Enables communication between pods
+
+🔹 3. Container Runtime
+Runs containers.
+Examples: containered,CRI-O,(Earlier Docker)
+======================================================
+
+📦 How Everything Works Together
+
+Let’s say you deploy your NestJS app:
+
+kubectl apply -f deployment.yaml
+Flow:
+====
+1️⃣ kubectl → kube-apiserver
+2️⃣ API server saves config in etcd
+3️⃣ Scheduler finds best worker node
+4️⃣ Controller ensures desired replica count
+5️⃣ kubelet pulls Docker image
+6️⃣ Container runtime runs your app
+=======================================================
+
+
+🏗 High Level Architecture Diagram (Conceptual)
+                 Control Plane
+        --------------------------------
+        | kube-apiserver              |
+        | etcd                        |
+        | kube-scheduler              |
+        | controller-manager          |
+        --------------------------------
+                      |
+                      |
+        --------------------------------
+        | Worker Node 1               |
+        |  - kubelet                  |
+        |  - kube-proxy               |
+        |  - container runtime        |
+        --------------------------------
+        | Worker Node 2               |
+        --------------------------------
+====================================================================
+
+Kubernetes security is layered. You must secure:
+===============================================
+
+Cluster,Nodes,Network,Containers,Secrets,Access control,Application
+
+1️⃣ Secure Cluster Access (RBAC):
+==============================
+
+✅ Common folder structure in projects
+
+k8s/
+ ├── rbac/
+ │    ├── role.yaml
+ │    ├── rolebinding.yaml
+ │    ├── clusterrole.yaml
+ │    └── clusterrolebinding.yaml
+ ├── deployment.yaml
+ ├── service.yaml
+
+
+
+
+Use Role-Based Access Control (RBAC).
+Never give everyone cluster-admin.
+
+example: apiVersion: rbac.authorization.k8s.io/v1
+		 kind: Role
+		 metadata:
+			namespace: dev
+			name: pod-reader
+
+2️⃣ Secure API Server:
+=======================
+Disable anonymous access
+Enable authentication
+Use TLS certificates
+Rotate credentials
+
+If using EKS, AWS manages API server security.	
+
+Network Security (Very Important)
+===================================
+By default, all pods can talk to each other.
+That’s dangerous.
+Use Network Policies.	
+
+By default in Kubernetes, all pods can communicate with each other.
+NetworkPolicy is used to restrict pod-to-pod communication at IP and port level.
+It acts like a firewall and improves cluster security by controlling ingress and egress traffic.
+
+🔒 4️⃣ Secure Secrets
+======================
+Never hardcode:	
+
+🐳 5️⃣ Secure Containers
+✅ Use minimal base images
+=============================
+👉 Build your Docker image using a small, lightweight base image that contains only what is required to run your application.
+
+📦 Example Comparison
+❌ Large Image
+FROM node:18
+
+Size ~ 350MB+
+
+✅ Minimal Image
+FROM node:18-alpine
+
+Size ~ 120MB
+
+Much smaller. Fewer vulnerabilities.
+==================================================================================================================================
+
+KUBERNETES ZERO DOWNTIME MEANS:
+ deploying or updating your application in Kubernetes without causing any interruption to users—no errors, no service unavailability,
+ no dropped requests.
+
+In simple terms: users don’t even notice that a deployment or update is happening.
+
+HOW KUBERNETES ACHIEVES ZERO DOWNTIME:
+-------------------------------------
+
+Kubernetes doesn’t magically guarantee it—you configure it correctly using a few core mechanisms:
+
+1. Rolling Updates (main mechanism)
+2. Readiness Probes (very important
+3. Liveness Probes
+4. Pod Disruption Budget (PDB)
+5. Service Load Balancing
+6. Graceful Shutdown
+
+1. Rolling Updates (main mechanism)
+===================================
+When you update your app (new version of container image), Kubernetes gradually replaces old pods with new ones.
+
+It creates new pods before terminating old ones
+Ensures some instances are always running
+
+Example:
+=======
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+maxUnavailable: 0 → never bring service down
+maxSurge: 1 → add extra pod temporarily
+
+👉 This is the key to zero downtime.
+
+2. Readiness Probes (very important)
+======================================
+Kubernetes only sends traffic to a pod after it's ready.
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 3000
+Prevents traffic going to a half-started app
+Without this → users may see errors during deploy
+3. Liveness Probes:
+===================
+Restarts crashed or stuck containers automatically
+Helps maintain uptime
+4. Pod Disruption Budget (PDB):
+==============================
+Ensures minimum number of pods are always running
+minAvailable: 2
+Prevents:
+All pods going down during updates or node maintenance
+
+5. Service Load Balancing:
+==========================
+Kubernetes Service:
+Distributes traffic across healthy pods
+Automatically removes failed pods from routing
+6. Graceful Shutdown
+
+6. Graceful Shutdown
+======================
+When a pod is terminated:
+Kubernetes waits (terminationGracePeriodSeconds)
+Allows app to finish ongoing requests
+
+Best practice checklist
+=========================
+Minimum 2 replicas
+maxUnavailable: 0
+Proper readiness probe
+Graceful shutdown handling in app
+Use horizontal scaling (HPA) if needed

@@ -1,0 +1,73 @@
+1)sorting
+2)2 highest
+3)binary search
+3)sum of two number in ary
+4)probability and combination ary
+5)remove duplicates
+6)anagram
+7)balance paranthesis
+8)promiseAll
+9)closures
+
+10) apply logic at increse the time to check difference betwenn execution
+
+function rpr(v){
+    return new Promise((res,rej)=>{
+        setTimeout(()=>{
+            res(v)
+        },v*1000)
+    })
+}
+
+for(let i=0;i<10;i++){
+    rpr(i).then((v)=>{
+        console.log(v)
+    })
+}
+==================================================================
+11) print alternative charecter from given string:
+
+function altr(str1){
+  let map = {};
+
+  for(let ch of str1.trim()){
+    map[ch] = (map[ch] || 0) + 1;
+  }
+
+  let result = "";
+
+  for(let key in map){
+    if(map[key] % 2 !== 0){
+      result += key;
+    }
+  }
+
+  console.log(result);
+}
+
+altr("aabbccc"); // c
+------------------------------------------
+
+Yes. In JavaScript (ES6 and later), you can define methods inside an object using the method shorthand syntax, without the function keyword.
+
+Example 1: Method Shorthand
+const person = {
+  name: "Suresh",
+
+  greet() {
+    console.log(`Hello, I am ${this.name}`);
+  }
+};
+
+person.greet();
+
+-----------
+const person = {
+  name: "Suresh",
+
+  greet: function() {
+    console.log(`Hello, I am ${this.name}`);
+  }
+};
+
+person.greet();

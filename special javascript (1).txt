@@ -1,0 +1,123 @@
+error-first callbacks::
+----------------------------
+1)Hosting is javascripts
+------------------------------------------------------
+
+//Object.freeze()//freeze the object
+//Object.seal() //seal the object for only update value//
+//Object.assign()
+-------------------------------------------
+what is clousers in javascript?
+------------------------------------------------
+2) can you explain what is use of IIFE
+
+Use Cases Of IIFE
+
+Avoid polluting the global namespace 
+To create closures
+Avoid conflict of variable names between libraries and programs.
+IIFE is used to create private and  public variables and methods
+It is used to execute the async and await function
+It is used in JQuery Library
+It is used to work with require function
+
+**/
+-------------------------------------------------
+3)  spread and rest
+/spread operator spread the data
+//we use rest operator ,when we dont know rest of da ta .
+--------------------------------------------------------
+
+Why Docker and Kubernetes are used?
+Developers use Docker to create and manipulate container images. 
+They use Kubernetes to manage multiple microservices at scale. 
+Each microservice is individually made up of multiple containers itself.
+------------------------------------------------------------------
+
+
+how will you do authentication and autherisaion to specific apis?
+------------------------------------------------------------
+
+jwt- disadvantages:
+
+The overall size of a JWT is quite more than that of a normal session token,
+ which makes it longer whenever more data is added to it.
+
+So, if you’re adding more information in the token,
+ it will impact the overall loading speed and thus hamper user experience.
+
+-----------------------------------------------------------------------------
+
+Nest (NestJS) is a Node.js framework for building efficient and scalable server-side applications and its built on the top 
+of Express and Typescript. 
+It was developed by Kamil Mysliwiec and 
+
+Support for multiple DataBases, use of Typescript (less error prone app) and main feature that NestJS gives is 
+it's Modular Structure.
+
+The module is responsible for organizing the application. A NestJS application has at least one Root Module 
+which is the starting point that NestJs uses to build application Graph.
+
+The main components of a NestJS application are the controller, service, and module
+
+In NestJs, Middlewares are functions that are executed before any route handler.
+- Client (Http Request) -> Middlewares -> Route Handler
+which means that each request will be first served by Middleware and if it meets the specific criteria then only
+ it'll be executed by route handler.
+
+What is the entry file of NestJs application?
+main.ts is the file which uses the core NestFactory class to create a Nest application instance.
+
+
+What are the two supported platforms by NestJs?
+1. platform-express (a.k.a NestExpressApplication) which is used by default as @nestjs/platform-express package
+
+
+2. platform-fastify (a.k.a NestFastifyApplication)
+----------------------------------------------------------------------------------------
+
+nestjs  exception Handling
+Nest comes with a BUILT-IN EXCEPTIONS layer which is responsible for processing all unhandled exceptions across an application.
+ When an exception is not handled by your application code, it is caught by this layer,
+ which then automatically sends an appropriate user-friendly response.	
+ 
+ two ways we can send exceptions:
+ throw new HttpException('Not found',HttpStatus.NOT_FOUND);
+ or
+ throw new HttpException(
+ {status:HttpStatus.Not_FOUND,error:"Invalid Credentails"},
+ HttpStatus.NOT_FOUND
+ )
+----------------------------------------------------------------------------------------
+
+NestInterceptor
+
+-------------------------------------------------------------------------------------
+
+const baz = () => console.log('baz');
+const foo = () => console.log('foo');
+const zoo = () => console.log('zoo');
+const start = () => {
+  console.log('start');
+
+  setImmediate(baz);
+
+  new Promise((resolve, reject) => {
+    resolve('bar');
+  }).then((resolve) => {
+    console.log(resolve);
+    process.nextTick(zoo);
+  });
+  
+  process.nextTick(foo);
+};
+start();
+
+-----------------------------
+start
+foo
+bar
+zoo
+baz
+----------------------------
+

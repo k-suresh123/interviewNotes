@@ -1,0 +1,63 @@
+GitHub Actions triggers on a push to the master branch, builds a Docker image using the Dockerfile,
+ pushes the image to ECR, updates the EKS cluster using kubectl, and Kubernetes creates or updates 
+ the pods based on the Deployment manifest.
+===============================================================================================================
+Real-world EKS/AKS/GKE projects
+
+Usually you'll see:
+
+project
+│
+├── Dockerfile
+├── .github/workflows/deploy.yml
+├── src
+├── package.json
+├── .env
+│
+└── k8s
+    ├── deployment.yaml
+    ├── service.yaml
+    ├── ingress.yaml
+    ├── configmap.yaml
+    └── hpa.yaml
+	
+	============================================================================
+	# Stage 1: Build
+FROM node:20-alpine AS builder  //Uses a lightweight Node.js image.
+
+WORKDIR /app                    //Creates and moves into /app.
+
+COPY package*.json ./           //Copies package.json and package-lock.json.
+
+RUN npm ci                      //Installs dependencies.
+
+COPY . .                       // Copies the entire project.
+
+RUN npm run build              //Compiles NestJS TypeScript code into dist/.
+
+# Stage 2: Production
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev          
+
+COPY --from=builder /app/dist ./dist  // //Copies only the built files into the final image.
+
+EXPOSE 3000                            //Documents that the application listens on port 3000.
+
+CMD ["node", "dist/main.js"]           //Starts the NestJS application.
+===============================================================================================
+
+After creating the Dockerfile
+
+Build the image locally:
+
+docker build -t nestjs-app .
+
+Run it:
+
+docker run -p 3000:3000 nestjs-app
+---------------------------------------------------------------------

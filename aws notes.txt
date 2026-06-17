@@ -1,0 +1,466 @@
+
+aws credentials: 
+account id: 116981806210
+email: kottagattu.suresh@gmail.com
+pwd: K@thagattu44
+secret pin: 981761
+
+===================================================================
+7️⃣ Interview Definition for Amazon Cognito (Best Answer)
+========================
+Amazon Cognito is an AWS service used to provide authentication, authorization, and user management for web 
+and mobile applications using secure identity tokens.
+
+===================================================================
+
+I am use detais: 
+
+url: https://aws-suresh-k1.signin.aws.amazon.com/console
+id: aws-suresh-k1 or( 116981806210)
+user name: suresh
+pwd: K@thagattu44
+
+
+1) We are allowing our users to use some services in AWS.
+
+because a new user could basically launch so many services
+
+and they will cost you a lot of 
+
+or would be valid for security.
+
+Okay, so if a user just needs access to three services,
+
+just create a permission for that user.
+
+Iam user: 
+we can create with the name admin, added users in that group and also provide permission too
+
+IAM Policies inheritance : 
+==========================
+
+Groups:
+  admin       → full access
+  developers  → EC2, Lambda access
+  testers     → read-only access
+
+Users:
+  suresh → admin group
+  ramesh → developers group
+  anil   → testers group
+  
+  
+  "In AWS IAM, we create groups like admin, assign policies to the group, and add users to that group. 
+  Users automatically inherit the permissions from the group. This simplifies permission management and follows AWS 
+  best practices."
+  
+  🔥 One line summary
+
+👉 User = permanent login
+👉 Group = manage users
+👉 Role = secure temporary access (most important in real apps)
+
+🔹 1. IAM User (Individual Identity)
+=====================================
+An IAM User represents a single person or application.
+
+👉 Key points:
+Has permanent credentials (password, access keys)
+
+Directly assigned permissions (not recommended at scale)
+Used for: Developers,Admins,Applications (less preferred now)
+✅ Example:
+You create a user suresh-dev with access to S3 and EC2.
+
+==========================================================================================================
+
+==================================================================================================================================================
+
+✅ Simple way to remember
+
+RDS → Store data
+
+Kafka → Move data between services
+
+Amazon RDS (Relational Database Service) is a fully managed database service provided by Amazon Web Services (AWS). 
+It makes it easy to set up, operate, and scale a relational database in the cloud.
+
+==========================================================================================================================
+AWS Glue is a service, ETL is the approach
+---------------------
+
+ETL and ELT are not services.
+They are data processing approaches (architectural patterns).
+
+ETL Tools:
+----------
+AWS Glue,EMR
+
+Very Short Definition
+-------------------------
+ETL(Extract,Transform,Load) Job is an automated program that extracts data, transforms it, and loads it into another system 
+for analysis.
+Pseudo code:
+
+async function etlJob() {
+  const data = await extractFromDB();
+  const cleanData = transformData(data);
+  await loadToWarehouse(cleanData);
+}
+
+--------
+GLUE:
+=====
+Example ETL Job Logic (Simple)
+
+
+Using AWS Glue:
+---------------
+Amazon S3 (raw data)
+       ↓
+Glue ETL Job
+       ↓
+Cleaned Data
+       ↓
+Amazon Redshift
+==================================
+
+Simple Real Example
+
+Imagine a shopping website.
+
+Daily data pipeline:
+=====================
+Application Database (orders)
+        ↓
+ETL Job
+        ↓
+Cleaned Data
+        ↓
+Analytics Database
+
+ETL job steps:
+==============
+Extract orders from database
+
+
+Transform data (remove duplicates, convert currency)
+
+Load into analytics database
+
+------------------------------------------
+ELT using AWS services
+----------------------
+Amazon S3 → store raw data first
+Amazon Redshift → transform using SQL
+Amazon Athena → query & transform later
+
+👉 These services together implement ELT
+----------------------
+ELT Tools: S3 (data lake),Redshift (SQL transform)
+
+============================================================================================
+AWS storage services: S3, EBS, and EFS.
+=====================
+Amazon EBS (Elastic Block Store) – Advantages:
+----------------------------------------------
+
+EC2 is the virtual machine, and EBS is the persistent disk attached to it. If EC2 fails,
+The EBS volume still keeps the data and can be attached to another EC2 instance.
+
+
+RealComputer		AWS Equivalent
+CPU + RAM+os			EC2
+Hard Disk				EBS
+
+What Actually Happens
+----------------------
+When you create an EC2 instance:
+
+AWS creates an EBS volume
+The OS (Linux/Windows) is installed on that EBS
+EC2 uses that EBS as its root disk
+
+So your idea is close:
+---------------------
+"EC2 setup already stored in EBS"
+Yes, the operating system and files are stored in EBS.
+
+Advantages of EBS:
+------------------
+Persistent storage
+High performance
+Snapshots for backup
+Easy scalability
+Secure encryption
+Can attach/detach to EC2
+Multiple volume types for cost optimization
+
+----------------------------------------------------------
+
+S3 is accessed via HTTP APIs,
+ while EFS is mounted to EC2 using the NFS protocol and behaves like a shared file system.
+ 
+ 4️⃣ Visual Comparison
+S3 (HTTP)
+
+App
+  │
+HTTP request
+  │
+S3 bucket
+  │
+File returned
+
+--------------------------
+EFS (NFS)
+
+EC2
+  │
+Mounted folder (/mnt/efs)
+  │
+EFS shared storage
+
+----------------------------------
+Case 2 — Use EFS
+
+EFS is a shared file system that multiple EC2 instances can access simultaneously.
+............................
+It uses the Network File System (NFS) protocol.
+
+Multiple servers need shared filesystem access.
+
+Example:
+
+EC2-1
+EC2-2  → EFS → shared files
+EC2-3
+
+Example use cases:
+
+shared application files
+
+machine learning datasets
+
+container storage
+
+Cost Consideration
+Storage	Cost
+S3	💰 Cheap
+EFS	💰💰 Expensive
+
+So if possible, companies prefer S3.
+
+==========================================================================================
+vpc: VIRTUAL PRIVATE CLOUD:
+---------------------------
+VPC helps isolate frontend, backend, and database into separate network layers, ensuring only required components 
+communicate securely while blocking direct external access.
+
+⚙️ 2. AWS Step-by-Step Setup (Real Project)
+--------------------------------------------
+We’ll use Amazon Web Services
+
+🟢 Step 1: Create VPC
+----------------------
+Go to AWS → VPC → Create VPC
+Set:
+----
+CIDR: 10.0.0.0/16
+
+👉 This is your private network
+
+🟢 Step 2: Create Subnets
+--------------------------
+Create 3 subnets:
+
+1. Public Subnet :10.0.1.0/24
+For frontend / load balancer
+
+2. Private Subnet (Backend):10.0.2.0/24
+
+3. DB Subnet(Private Subnet):10.0.3.0/24
+
+🟢 Step 8: Deploy Frontend :-------------
+===========================
+Options:
+
+Host React app in:
+
+S3 + CloudFront OR
+
+EC2 in Public subnet
+
+👉 This is the only public entry point
+=====================================================================
+Why VPC?”
+
+👉 Add this line:
+“It helps protect sensitive resources like backend and database by keeping them private while exposing only the frontend to 
+users.”
+
+A VPC (Virtual Private Cloud) is a logically isolated network in Amazon Web Services where we deploy our applications 
+securely.
+
+In a typical full-stack project:
+
+I create a VPC with a CIDR block
+
+Then divide it into:
+
+Public subnet → for frontend
+
+Private subnet → for backend
+
+DB subnet → for database
+
+***---> I attach an Internet Gateway to the VPC and configure a route table for the public subnet to allow internet access.
+
+The backend and database are placed in private subnets, so they are not directly accessible from the internet.
+
+Using security groups:
+
+Frontend can call backend
+
+Backend can access database
+
+Direct access to DB is blocked
+
+👉 This ensures security, isolation, and controlled communication between components.”
+==========================================================================================================================
+
+IGW enables internet access for public resources, while NAT allows private resources to access the internet securely 
+without exposing them to inbound traffic.”
+
+Feature					IGW  				NAT
+=========			  ======				====
+Direction			Two-way					One-way
+Used for			Public subnet			Private subnet
+Internet→Resource	✅ Allowed				❌ Blocked
+Resource→ Internet	✅ Allowed				✅ Allowed
+
+===================================================================================================================
+front end deployment in  aws:
+
+🚀 1. S3 + CloudFront Deployment (Manual Way):
+===============================================
+Services used:
+Amazon S3
+Amazon CloudFront
+✅ Steps
+Build React app
+npm run build
+Create S3 bucket
+Unique name
+Disable block public access (for static hosting)
+Upload files
+Upload build/ contents
+Enable static website hosting
+Index: index.html
+Error: index.html
+Add bucket policy (public read)
+Test via S3 URL
+CREATE CLOUDFRONT DISTRIBUTION
+Set S3 as origin
+Enable HTTPS
+Use CloudFront URL
+✅ Pros
+Full control
+Low cost
+Custom configurations possible
+❌ Cons
+Manual setup
+No built-in CI/CD
+Need to manage cache, invalidation
+🚀 2. Amplify Deployment (Automatic Way)
+Service used:
+
+AWS Amplify
+===============
+✅ Steps
+Push code to GitHub
+Go to Amplify (AWS Console)
+Click:
+New App → Host web app
+Connect GitHub repo
+Select branch (main)
+Deploy
+
+👉 Amplify automatically:
+
+Installs dependencies
+Builds app
+Deploys
+Provides URL
+✅ Pros
+Very easy setup
+Built-in CI/CD
+Auto deploy on every push
+HTTPS + CDN included
+No manual S3/CloudFront config
+❌ Cons
+Less control
+Slightly higher cost (in some cases)
+AWS-managed pipeline (less customization)
+===================================================================================================================
+AWS Cognito uses JWT-based stateless authentication:
+----------------------------------------------------
+
+Amazon Cognito is AWS's authentication and user management service. It handles:
+
+User signup/signin
+Password reset
+MFA (Multi-Factor Authentication)
+Social login (Google, Facebook, Apple, etc.)
+JWT token generation
+User management
+1)
+this.http.post(cognitoLoginUrl, {
+  username: 'john@gmail.com',
+  password: 'Test@123'
+});
+
+Request goes directly to Cognito.
+
+Step 2: Cognito Returns Tokens
+-------------------------------
+{
+  "AccessToken": "eyJ...",
+  "IdToken": "eyJ...",
+  "RefreshToken": "eyJ..."
+}
+
+Step 3: Backend Verifies
+-------------------------
+Backend downloads Cognito's public keys once and caches them.
+
+Cognito URL looks like:
+
+https://cognito-idp.<region>.amazonaws.com/<userPoolId>/.well-known/jwks.json
+
+import { CognitoJwtVerifier } from "aws-jwt-verify";
+
+const verifier = CognitoJwtVerifier.create({
+  userPoolId: "ap-south-1_xxxxx",
+  tokenUse: "access",
+  clientId: "xxxxxxxx"
+});
+
+app.get("/doctors", async (req, res) => {
+  try {
+    const token =
+      req.headers.authorization?.split(" ")[1];
+
+    const payload = await verifier.verify(token);
+
+    console.log(payload);
+
+    res.send("Authorized");
+  } catch (err) {
+    res.status(401).send("Unauthorized");
+  }
+});
+
+note:
+Instead, Cognito exposes a public key (JWKS) that anyone can use to verify the token signature.
+-----------------------------------------------------------------------------------------------------------------------

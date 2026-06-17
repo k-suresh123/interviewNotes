@@ -1,0 +1,204 @@
+crunchy
+
+function mostWatched(events) {
+  const countMap = {};
+  let maxCount = 0;
+  let mostWatchedShow = null;
+
+  for (const event of events) {
+    const { showId } = event;
+
+    countMap[showId] = (countMap[showId] || 0) + 1;
+
+    if (countMap[showId] > maxCount) {
+      maxCount = countMap[showId];
+      mostWatchedShow = showId;
+    }
+  }
+
+  return mostWatchedShow;
+}
+
+const events = [
+  { userId: 1, showId: "A" },
+  { userId: 2, showId: "B" },
+  { userId: 1, showId: "A" },
+  { userId: 3, showId: "A" },
+  { userId: 4, showId: "B" },
+  { userId: 2, showId: "B" }
+];
+
+let groupped = events.reduce((acc,curr,i)=>{
+   if(!acc[curr.showId]){
+       acc[curr.showId] = [];
+   }
+   acc[curr.showId].push({userId:curr.userId});
+   return acc;
+},{})
+console.log(groupped);
+
+const grouped = Object.groupBy(events, event => event.showId);
+
+console.log(grouped);
+===============================================================================================================
+
+🎯 Interview-Level Final Answer
+
+If interviewer asks:
+
+“How do you enforce max 2 streams?”
+
+You answer:
+
+I would store active sessions in Redis.
+On playback start, I atomically check session count against subscription limit.
+If below limit, I register session with TTL and require heartbeat refresh.
+If limit exceeded, I reject new stream.
+This ensures distributed consistency and handles unexpected disconnects.
+
+SET session:user101:deviceA 1 EX 60
+Every heartbeat → reset expiry.
+
+If no heartbeat → auto removed.
+
+=====================================================================================================
+
+“How do you remove duplicate streams?”
+
+You answer:
+
+I uniquely identify streams using device IDs and store them in a Redis set, which naturally prevents duplicates. 
+If a stream from the same device already exists, I refresh its TTL instead of incrementing active count
+ I also use idempotency keys to handle network retries safely.
+ =============================================================================================
+ Option 2️⃣ Better Approach (Production)
+
+Instead of simple Set, use:
+
+👉 Sorted Set with timestamp
+OR
+👉 Separate keys per device with TTL
+
+Example:
+
+subscription:user123:device:deviceA  (TTL 120 sec)
+subscription:user123:device:deviceB  (TTL 120 sec)
+
+
+Then count using:
+
+SCAN subscription:user123:device:*
+
+
+This allows each device to expire individually.
+
+Best Hybrid Production Design
+
+Use:
+
+Redis Set → Track unique device IDs
+
+Separate key per device → TTL control
+
+Flow:
+
+When Play Starts
+SADD subscription:user123:devices deviceA
+SET subscription:user123:device:deviceA active EX 120
+
+Heartbeat
+EXPIRE subscription:user123:device:deviceA 120
+
+When TTL expires
+
+We remove device from Set:
+
+SREM subscription:user123:devices deviceA
+
+
+Now count decreases.
+
+🧠 Summary of Commands
+Command	Meaning
+SADD	Add unique value to set
+SCARD	Count number of values
+SREM	Remove value from set
+EXPIRE	Set TTL for key
+🎤 Interview-Ready Explanation
+
+If interviewer asks:
+
+“What are SCARD and SADD?”
+
+You answer:
+
+SADD adds a unique element to a Redis set and prevents duplicates automatically. 
+SCARD returns the number of unique elements in the set, 
+which is useful for tracking simultaneous streaming devices without double-counting the same device.
+
+That’s clean and correct.
+=============================================================================
+
+🧠 Very Simple Meaning Summary
+Command	Very Simple Meaning
+ZINCRBY	Increase count
+ZREVRANGE	Show top items
+PFADD	Add unique user
+PFCOUNT	Count unique users
+==========================================================================
+
+1️⃣ API Gateway in NestJS (Practical Design)
+
+In NestJS, API Gateway is just a normal Nest app that:
+
+Exposes REST endpoints
+Forwards requests to microservices (HTTP / TCP / Kafka)
+Handles auth & rate limiting
+
+Architecture
+Client
+   ↓
+NestJS API Gateway
+   ↓
+User Service
+Order Service
+Streaming Service
+==================================================
+ThrottlerModule.forRoot({
+  ttl: 60,
+  limit: 100,
+})
+=================================================
+setInterval(() => {
+  fetch('/stream/heartbeat', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ sessionId })
+  });
+}, 30000);
+==========================================
+let ary = [
+  { userId: 1, sessionId: "A1", timestamp: 1000 },
+  { userId: 2, sessionId: "B1", timestamp: 1005 },
+  { userId: 1, sessionId: "A2", timestamp: 1010 }, // duplicate user
+  { userId: 3, sessionId: "C1", timestamp: 1015 },
+  { userId: 2, sessionId: "B2", timestamp: 1020 }  // duplicate user
+]
+
+  function checkmap(ary){
+    let map = new Map();
+    
+    for(let v of ary){
+      
+       if(!map.has(v.userId) || map.get(v.userId).timestamp < v.timestamp  ){
+          map.set(v.userId,v)
+       } 
+    }
+    console.log([...map.values()])
+  }
+  
+  checkmap(ary)
+=========================================================

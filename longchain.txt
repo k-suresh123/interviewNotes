@@ -1,0 +1,10 @@
+pr longchain: open source framework to build application using LLM
+             longchain is the framework ,it will build application on top of llm and database
+			 
+			 langchain supports integation with google search, weekipedian and also own organization too 
+LONGCHAIN: advantage it will retrieve data from llm as well as form local db.
+          because llm or ai does not know about curent application details it will 
+		  give the data from out side where ai maintained.
+2) langchain intaract with multiple apis and provides common information 
+
+ 3) agent: based on given logic to  agent, it will apis one by one also, it pass the response from one api to api.		  

@@ -1,0 +1,99 @@
+docket make easy run your code or project anywhere.
+
+docket has two concepts 1) images 2) container
+
+Docket image contains:
+images:
+1)Technologies we need
+2) Runtimes
+3) The tools/instructions to run our code
+
+to run specific application we give required commands to specific file, its called docker
+one image created with each docker file, its immutable .
+
+when we run the image with the host system, its become the container,
+with single image turn upto multiple containers.
+images are configured in docker file.
+when we do the changes in dockerfile, new image is created ,ole image cant be modified
+
+
+container:
+2)with one image we can create mutiple container
+
+advantages:
+1) protability
+2) consistency
+3) isolation from the infra dependency
+4) Efficiency
+
+virtual machine: if we want to use linux in windows ,we use vm
+ here we are using one os runing over another os. its heavy,
+ in vm ,os included 
+ 
+ docker: have containers, in that, we are running application, so its light weight
+ os is not include in docker
+ 
+ docker commands to run in cmd:
+ To show all the contaners
+ 1) docker ps 
+ 2) docker ps -a // to show all the provious and current containers
+ 3) docker rm containerId to remove the containers
+ 
+ To remove the image:
+ 
+ cmd> docker rmi imageId
+ 
+ advantages with kubernets:
+ load balancer: manages the auto scaling
+ auto healing: if container stop, start itself
+
+
+ kubectl scale deployment kube --replicas=5
+It tells Kubernetes how many copies (pods) of your application you want running
+ 
+ it’s like having 5 copies of your backend running for reliability and scalability.
+
+ LoadBalancer :
+ -------------
+ gets an external IP (on cloud or via Minikube).
+
+It balances incoming requests across all pod replicas —
+so if you have 3 pods (replicas: 3), Kubernetes will distribute traffic evenly.
+
+kubectl scale deployment <deployment-name> --replicas=0
+
+
+If you want to restart all pods in a deployment (without deleting YAML):
+ex: kubectl rollout restart deployment kube
+
+To stop all replicas (scale to 0 pods):
+kubectl scale deployment kube --replicas=0
+
+Deployment Steps: 
+-----------------
+
+1️⃣ Build Docker image
+create docker files and add required commands to run applicaction:
+
+cmd: docker build -t my-app .
+
+2️⃣ Verify image:
+ docker images
+3️⃣ Load image into Kubernetes (if using Minikube)
+minikube image load my-app
+
+create yaml file with docker image and required configuration :
+like how many pods required to manage the traffic. 
+load balancer distribute request as per the incoming request,
+
+5️⃣ Deploy to Kubernetes
+cmd: kubectl apply -f app-deployment.yml
+
+kubectl get pods
+7️⃣ Access the app
+
+If using Minikube:
+
+minikube service my-app-service
+
+command: kubectl delete deployment --all

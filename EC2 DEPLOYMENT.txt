@@ -1,0 +1,595 @@
+project-root/
+│
+├── apps/
+│   ├── user-service/
+│   │   ├── src/
+│   │   ├── package.json
+│   │   └── Dockerfile
+│   │
+│   └── product-service/
+│       ├── src/
+│       ├── package.json
+│       └── Dockerfile
+│
+├── k8s/
+│   ├── namespace.yaml
+│   ├── user-deployment.yaml
+│   ├── user-service.yaml
+│   ├── user-hpa.yaml
+│   ├── product-deployment.yaml
+│   ├── product-service.yaml
+│   └── product-hpa.yaml
+│
+├── .github/
+│   └── workflows/
+│       └── deploy-to-ecr.yml
+│
+└── README.md
+
+✅ 3. Complete End-to-End Flow (Interview Words)
+
+When code is pushed to master, GitHub Actions workflow is triggered.
+The pipeline first checks out the code, installs dependencies, and runs unit tests for both user-service and product-service.
+
+After successful tests, Docker images are built using individual Dockerfiles and tagged with version/commit SHA.
+
+These images are pushed to AWS ECR repositories.
+
+Then the CD stage applies Kubernetes manifests from the k8s folder:
+
+namespace is created
+
+deployments pull new images
+
+services expose the pods
+
+HPA configures auto-scaling
+
+✅ 5. Key Interview Points
+
+✔ Microservices independent deployment
+✔ Separate Dockerfiles
+✔ Central ECR registry
+✔ Kubernetes for orchestration
+✔ HPA for scaling
+✔ GitHub Actions for CI/CD
+
+Finally the application becomes available and Kubernetes manages:
+''''''''''''''''''
+scaling
+
+self-healing
+
+load balancing.
+
+
+What EC2 actually is :::---->
+======================
+EC2 = a Linux virtual machine
+You get a plain OS (Amazon Linux / Ubuntu).
+
+It does not include:❌ Docker ❌ Kubernetes ❌ ECS ❌ Any container system
+
+You must install them manually.
+EC2 can run Docker after installing:
+
+Can EC2 run Kubernetes?:
+-----------------------
+Yes — but only if you install a Kubernetes distribution such as:
+K3s (lightweight Kubernetes)
+Kubeadm
+Minikube (not recommended for prod)
+
+kubectl is a command-line tool used to communicate with the Kubernetes (K8s) cluster control plane
+-----------------------------------------------------------------------------------
+
+
+
+
+
+
+
+step1: Open terminal (PowerShell / Git Bash) --> Connect to EC2 by below command:
+
+ssh -i "your-key.pem" ubuntu@<EC2-PUBLIC-IP>
+
+	notes: your-key.pem
+	1)It is your private key file that AWS gives you when you create an EC2 instance.
+	Think of it as the password to access your EC2 machine — but more secure.
+	2).pem file contain?
+
+	It contains a long encrypted text that looks like this:
+
+	-----BEGIN RSA PRIVATE KEY-----
+	MIICXAIBAAKBgQDUs8....
+	....very long encrypted string....
+	DhJh== 
+	-----END RSA PRIVATE KEY-----
+STEP2:  sudo apt update  //  Update server
+		curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+		sudo apt-get install -y nodejs
+		sudo apt install -y git
+
+		sudo mkdir -p /var/www/myapp              //Create directory for your app
+		sudo chown -R ubuntu:ubuntu /var/www/myapp
+		cd /var/www/myapp
+
+		git clone https://github.com/your-user/your-repo.git
+		cd your-repo
+
+		npm install
+		sudo npm install -g pm2
+		pm2 start dist/main.js --name myapp
+
+
+STEP 3: GitHub Actions CI/CD Workflow
+
+Create file:
+
+.github/workflows/deploy.yml
+
+✅ Full CI/CD Example
+name: CI-CD to EC2
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Dependencies
+        run: npm install   
+
+      - name: Build Project
+        run: npm run build
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          script: |
+            cd your-repo
+            git pull
+            npm install
+            npm run build
+            pm2 restart all
+			
+			
+“Whenever we push code to the main branch, GitHub Actions automatically runs CI: installs dependencies, 
+builds the project, and ensures everything compiles.
+Then for CD, GitHub Actions connects to the EC2 instance via SSH, pulls the latest code, 
+installs dependencies, rebuilds the project, and restarts the PM2 process. This ensures zero downtime deployments.”	
+
+=======================================================================================
+
+You need npm install in 3 places because:
+1️⃣ Your laptop → for local development
+2️⃣ GitHub Actions → to build & test code (CI) (npm i in .yml file)
+3️⃣ EC2 → to run the app in production (CD)(do npm i in after accessing ec2)
+
+Each machine is totally separate and has its own filesystem.		
+========================================================================================
+
+Why Nginx is NOT written in .yml?
+-----------------------------------
+
+Because:
+
+✔ .yml (GitHub Actions) → CI/CD pipeline
+
+Used to:
+
+build code
+
+test code
+
+deploy to EC2
+
+✔ Nginx config → Web server configuration
+
+Interview Definition
+
+Nginx is an open-source, high-performance web server that works as a
+ reverse proxy, 
+ load balancer, and
+ HTTP cache to handle large numbers of concurrent requests efficiently.
+
+Used to:
+
+handle domain
+
+handle reverse proxy
+--------------------
+Basic Example
+Reverse Proxy for Node App
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://localhost:3000;
+    }
+}
+
+Now:
+👉 User hits port 80
+👉 Nginx forwards to Node on 3000
+==============================================
+c) Load Balancer
+        → App Server 1
+Client → Nginx
+        → App Server 2
+        → App Server 3
+
+
+✔ Distributes traffic
+✔ High availability
+✔ Prevents overload
+
+======================================================================================================================================================
+Helm is like npm for Kubernetes:
+
+Helm Chart = A package containing many YAML files
+
+These YAML files support templating (variables)
+
+Supports one command deploy, versioning, rollback, environments
+==================================================================================================================
+✔ GitHub Actions → Builds new image
+✔ GitHub Actions → Pushes image to ECR
+✔ GitHub Actions → Calls Helm
+✔ Helm → Deploys new version to Kubernetes (EKS or your EC2 cluster)
+			
+======================================================================================================================================================
+
+Simple Example: Why Helm Is Better
+👉 Your microservice uses:
+
+deployment.yaml
+
+service.yaml
+
+hpa.yaml
+
+configmap.yaml
+
+secret.yaml
+
+With kubectl apply, you must run:
+
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+kubectl apply -f hpa.yaml
+kubectl apply -f configmap.yaml
+kubectl apply -f secret.yaml
+
+
+With Helm:
+
+helm upgrade --install user-service ./charts/user-service
+====================================================================================================================================== 
+4. Helm Supports Rollback — kubectl apply does NOT
+
+helm rollback user-service 2
+
+Instant revert to old version.
+====================================================================================================================
+
+📌 deployment.yaml (2 lines)
+
+Defines how your application runs inside Kubernetes.
+Controls replicas, container image, ports, environment, and rollout strategy.
+
+📌 service.yaml (2 lines)
+
+Exposes your deployment inside the cluster or to the outside world.
+Provides a stable network endpoint for your pods using ClusterIP, NodePort, or LoadBalancer.
+
+📌 hpa.yaml (2 lines)
+
+Enables auto-scaling of your pods based on CPU or memory usage.
+Automatically increases or decreases replicas when load changes.
+
+✅ What exactly is inside a service.yaml file? (Very simple)
+
+A service.yaml contains these things:
+
+type: ClusterIP
+
+2️⃣ Selector
+
+Connects the service to the correct pods using labels.
+
+selector:
+  app: user-service
+  
+  This means:
+➡️ “Send traffic to pods that have label app=user-service”.
+
+3️⃣ Ports
+
+Defines which port the service listens on and which port the pod listens on.
+
+Example:
+
+ports:
+  - port: 3001      # Service port
+    targetPort: 3001  # Container port
+
+4️⃣ Metadata
+
+Name and labels of the service.
+
+Example:
+
+metadata:
+  name: user-service
+  
+  A service.yaml file contains:
+
+Service name
+
+How it is exposed (ClusterIP/NodePort/LoadBalancer)
+
+Which pods it should route traffic to (selector)
+
+Which ports to forward
+========================================================
+
+✅ What exactly is inside a HPA (Horizontal Pod Autoscaler) file?
+
+An hpa.yaml contains configuration that tells Kubernetes:
+
+👉 When to scale the number of pods
+👉 How many pods minimum and maximum
+👉 Based on which metric (CPU or memory)
+
+=======================================================================
+
+1. User Browser → (Port 443/80) == >https://domain.com
+==================
+Browser automatically connects to port 443.
+
+2. DNS → Load Balancer (Port 80/443)
+=====================
+DNS maps domain to your cluster's Load Balancer:
+
+domain.com → 34.218.12.10 (LoadBalancer IP)
+
+
+LoadBalancer accepts:
+
+80
+
+443
+
+and forwards to Ingress Controller.
+
+3. Ingress Controller (Port 80/443)
+=======================
+Ingress Controller (Nginx) listens on:
+
+80 → HTTP
+
+443 → HTTPS
+
+Then applies routing rules from ingress.yaml.
+
+Example:
+
+backend:
+  service:
+    name: user-service
+    port:
+      number: 80
+
+
+So ingress sends traffic to the service on port 80.
+
+🔥 4. Service (Port 80 → targetPort 3000)
+=============================
+Service definition:
+
+ports:
+  - port: 80
+    targetPort: 3000
+
+
+Meaning:
+
+👉 Service is exposed internally on port 80
+👉 It forwards traffic to pod's container port 3000
+
+The service load balances between pods.
+
+🔥 5. Pod (Container Port 3000)
+======================================
+Pod runs your NestJS app on:
+
+app.listen(3000)
+
+
+So the service routes traffic to:
+
+podIP:3000
+===========================================================================================
+
+⭐ FINAL FLOW WITH PORT NUMBERS (VERY IMPORTANT)
+USER browser
+     |
+     └─► domain.com:443   (HTTPS)
+               |
+               ▼
+       Load Balancer
+               |
+               ▼
+        Ingress Controller
+        listens on 80/443
+               |
+               ▼
+       ingress.yaml routes
+               |
+               ▼
+   user-service (Service)
+     listens on port 80
+               |
+               ▼
+  (targetPort 3000 inside pod)
+    Pod running app on 3000
+	
+	
+	⭐ FINAL REQUEST FLOW (WITH PORTS)
+
+1️⃣ User Browser
+
+User accesses https://domain.com
+
+HTTPS uses port 443
+
+2️⃣ Load Balancer
+
+Cloud Load Balancer listens on 443
+
+Terminates SSL (or passes to Ingress)
+
+Forwards traffic to Ingress Controller
+
+3️⃣ Ingress Controller
+
+Listens on 80 (HTTP) and 443 (HTTPS)
+
+Reads rules from ingress.yaml
+
+Acts as L7 (HTTP/HTTPS) router
+
+4️⃣ Ingress Rules (ingress.yaml)
+
+Matches:
+
+Host → domain.com
+
+Path → /api
+
+Forwards request to Kubernetes Service
+
+5️⃣ user-service (K8s Service)
+
+Exposes port 80
+
+Acts as stable virtual IP
+
+Load-balances traffic across pods
+
+6️⃣ Pod (Application)
+
+Service maps:
+
+port: 80 → targetPort: 3000
+
+App runs inside pod on port 3000
+
+Request reaches the Node.js / NestJS app
+
+🧠 ONE-LINE INTERVIEW SUMMARY
+
+“User hits domain.com:443, 
+traffic goes through Load Balancer → Ingress Controller (80/443) → Ingress rules → Service on port 80 → forwarded to pod’s targetPort 3000
+ where the app runs.”
+ ================================================================================================
+ Metrics in Hpa file: 
+ -------------------
+ you mean HPA (Horizontal Pod Autoscaler) in Kubernetes, then metrics are the measurements that HPA uses
+ to decide whether to increase or decrease the number of pods.
+ 
+ Example HPA:
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nestjs-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nestjs-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+---------------------------------------------------
+Assume:
+-------
+
+minReplicas: 2
+maxReplicas: 10
+
+CPU target: 70% ;Memory target: 80% ; 
+Initial State : Pod count = 2 (minimum) ;CPU = 40% ; Memory = 50%;
+
+Since both metrics are below their targets: CPU 40% < 70%  Memory 50% < 80%
+-------------------------------------------
+
+HPA keeps:
+----------
+Replicas = 2
+Scale Up Example:
+-----------------
+Now traffic increases:
+
+CPU = 85%
+Memory = 60%
+
+CPU exceeded the target (70%), so HPA increases replicas.
+
+Replicas: 2 → 3 → 4 ...
+
+until the average CPU utilization comes back near the target.
+
+Another Example:
+---------------
+CPU = 50%
+Memory = 90%
+
+Even though CPU is fine, Memory exceeded 80%.
+
+HPA will still scale up because any configured metric can trigger scaling.
+
+Scale Down
+----------
+Suppose HPA scaled to 6 pods.
+
+Later:
+------
+CPU = 30%
+Memory = 40%
+
+After a stabilization period, HPA gradually scales down:
+
+6 → 5 → 4 → 3 → 2
+
+but never below minReplicas: 2.
+==================================================================================================		  

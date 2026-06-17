@@ -1,0 +1,90 @@
+set and getter in typescript :
+============================
+
+
+class Person {
+   private _age: number; // Use a different name for the private member, like _age
+
+   public get age(): number {
+      return this._age; // Return the private member value
+   }
+
+   public set age(a: number) {
+      this._age = a; // Set the private member value
+   }
+}
+
+const obj = new Person();
+obj.age = 1; // Sets the age using the setter
+console.log(obj.age); // Gets the age using the getter
+
+--------------------------------------------------------------------------------
+
+class Person {
+   const name: string = "John"; // ❌ Error: 'const' cannot be used in a class member.
+   private/public/protected readonly name: string = "John"; // Correct: Use 'readonly' instead of 'const'
+}
+
+----------------------------------------------------------------------------------
+A lambda function is an unnamed anonymous function. 
+-------------------------------------------------------
+let koo = "Hello world";
+
+console.log(typeof koo);  // "string"
+==========================================
+
+A decorator is a special kind of function that adds extra behavior to classes, methods, properties, accessors, or arguments.
+Syntax:
+
+Decorators start with @ followed by a name, like @decoratorName.
+For example: @color("red").
+=====================================================
+
+37. Explain Modules in TypeScript
+A module is created with the intention of organizing TypeScript code. Modules are classified as follows:
+
+Internal Modules: Internal Modules were previously used to logically group classes, interfaces, and functions into
+ a single unit that could then be exported into a different module. In the most recent version of TypeScript, 
+ this logical grouping is referred to as namespace.
+
+External Modules: External modules allow you to describe and load dependencies between many external js files in TypeScript.
+
+=====================================================================
+ as per the definition above, InnerFunction() can access outerVariable even if it will be executed separately. 
+ 
+When to use Closure?
+Closure is useful in hiding implementation detail in JavaScript. In other words, it can be useful to create private variables or functions.
+
+ to create private functions & variable.
+ 
+ ===============================================================================
+ 
+ let ary = [{name: "ramesh",age:2},{name:"vijay",age:5},{name:"bbje",age:1},{name: "sinay",age:0}]
+
+console.log(ary.sort((a,b)=>{ 
+     
+     if(a.age > b.age)
+     return 1
+     else 
+     return -1
+    
+} ))
+
+=============================================================
+function parent(a){
+    this.a = a;
+}
+
+parent.prototype.getf = function(){
+    return this.a;
+}
+
+
+function child(a){
+    parent.call(this,a)
+}
+
+child.prototype = Object.create(parent.prototype)
+let ref = new child("name");
+console.log(ref.getf());
+========================================================

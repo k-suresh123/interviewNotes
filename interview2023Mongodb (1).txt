@@ -1,0 +1,984 @@
+
+1) Delete operations do not drop indexes, even if deleting all documents from
+ a collection.ui
+ but it will delete by truncate
+
+exp = require("express");
+app = exp();
+
+router = express.router();
+router.route(/auth).post(validateJoi,jwtverify,authController.create)
+app.use(basepath,router)
+
+create(req:expressRequest,res:expressResponse,next:NextFunctions):{
+
+   try{
+   const result = CreateService.create(req.body);
+   res.sendResponse(result);
+   }catch(err:Error){ 
+     next(err)
+   }
+}
+-------------------------------------------------------------------------------------
+  static async insertAndUpdatePassword(data) {
+    const logs = {
+      userId: data.uuid,
+      password: data.password
+    };
+    const transaction = await db.sequelize.transaction();
+    try {
+      await PasswordLogsModel.create(logs, { transaction });
+      await UserModel.update({ password: data.password }, {
+        where: { uuid: data.uuid },
+        transaction
+      });
+      await transaction.commit();
+      return true;
+    }
+    catch (e) {
+      await transaction.rollback();
+      return false;
+    }
+  }
+
+
+====================================================================================
+const sequelize = new Sequelize("db","username","password",{dialect:"mysql",host,port,pool});
+
+pool: {
+    max: 50,
+    min: 1,
+    idle: 40000,
+    acquire: 40000
+  }
+});
+/**
+ *Interview Answer (short)
+Sequelize pool is a set of reusable DB connections.
+Instead of creating a new connection for every query, 
+Sequelize reuses existing ones to improve performance.
+
+class userModel extends Model{
+
+public id:number;
+
+}
+
+car.init({
+uuid:{
+type:DataTypes.UUID,
+defaultValue:DataTypes.UUID
+}
+
+})
+-----------------------------------------------------------------------------
+class UserModel extends Model{}
+
+UserModel.init({
+ id:{
+ type:DataTypes.String,
+ defaultValue:""
+ },
+ 
+ name:{
+ type:DataTypes.String,
+ defaultValue:""
+ }
+
+
+},{
+tableName:UserModel,
+sequelize
+})
+
+
+UserModel.hasMany(driverModel,{
+ foreignKey:driverid,
+ sourceId:id,
+ as:userDetails
+})
+
+UserModel.findOne({
+  where:{},
+  include:[{
+    model:driverModel
+	as:userDetails
+	attribute:[]
+ }]
+
+})
+
+
+
+---------------------------------------------
+
+Relations:
+ belongsto,hasOne,hasMany
+
+
+UserModel.belongsto(modelName,{
+  foreignKey:usermodel.id,
+  targetId:othermodelid,
+  as: info
+})
+
+
+crud operation
+
+userModel.create(dataobj)
+userModel.findOne({ where:obj});
+userModel.findAndCountAll({where:obj})
+userModel.update(updatedDataobj,{where:obj});
+userModel.destroy({where:object});
+
+ mjhy6h6n
+
+
+userModel.findAndCountAll({
+ where:obj,
+ include:[ model: modelname, as:stringfromModel]
+ attribute:[in]
+ order:["columname",desc]
+})
+------------------------------------------------------------------
+$unwind:
+The $unwind operator in MongoDB is used to deconstruct an array field into
+ multiple documents.
+ It creates a new document for each element in the array, effectively 
+ "unwinding" the array.
+
+
+--------------------------------------------------------------
+
+db.collname.create([{},{}])
+db.collname.find({colname:{$gte:2}},{id:0,name:1})
+db.collectionName.find({$in:{sal:[200,300]}})
+
+db.collName.update({name:suresh},{$set:{Userid:2}})
+db.collectionName.update({name:suresh},{$unset:})
+db.collName.createIndex({"tags":1})
+
+aggregate
+
+combine columns in singel collection
+
+db.collectionName.aggregate([{
+		$group:{
+		_id:"aggregatefun",
+		total:{$sum:"$sal"},
+		max:{$max:"$sal"},
+		min:{$min:"$sal"},
+		avg:{$avg:"$sal"}
+		}
+}])
+
+
+db.collectionName.aggregate([{
+   $lookup:{
+        from:"othercollection",
+	    localfield:"",
+	    foreignfield:"fieldid",
+	    as:"aliasname"
+   }
+}])
+
+
+
+
+
+//aggregation with skip and limit for pagination
+
+db.documents.aggregate([
+  {
+    "$match": {
+      "userId": 1
+    }
+  },
+  {
+    "$sort": {
+      updatedAt: -1
+    }
+  },
+  {
+    "$skip": 0
+  },
+  {
+    "$limit": 10
+  }
+  {
+    "$lookup": {
+      "from": "html",
+      "localField": "docId",
+      "foreignField": "_id",
+      "as": "content"
+    }
+  },
+  {
+    "$lookup": {
+      "from": "resources",
+      "localField": "resources",
+      "foreignField": "_id",
+      "as": "resources"
+    }
+  }
+])
+
+
+
+// to remove single or muliple colume from collection
+
+
+db.collectionName.aggregate({
+$unset:[fieldName1,fieldName2,fieldName13]
+}) 
+
+
+Replica set:
+
+is the process of synchronizing the data across multiple servers;
+Replication provides redundancy and increse the data availability.
+Replication protects the database from the loss of single server.
+
+
+4. Duplication of data
+
+MongoDB can run over multiple servers. The data is duplicated to keep the system up and also keep its running condition
+ in case of hardware failure.
+
+5. Load balancing
+
+It has an automatic load balancing configuration, because of data placed in shards.
+
+sharding:
+
+Sharding is the process of distributing data across multiple hosts. In MongoDB, sharding is achieved by splitting 
+large data sets into small data sets across  multiple MongoDB instances.
+
+
+Sharding is a method for distributing data across multiple machines. MongoDB uses sharding to support deployments 
+with very large data sets and high throughput operations. Database systems with large data sets or high throughput
+applications can challenge the 
+ capacity of a single server.
+--------------------------------------------------------------------------------------------
+// useUnifiedTopology :the MongoDB driver will try to find a server to send any given operation by default: 30 sec 
+mongoose.connect("mongodb://localhost:27017/test",{
+  useNewUrlParser:true,
+  useUnifiedTopology:true
+});
+const db = mongoose.connection;
+db.on('error',console.error.bind(console,'connection error'))
+
+db.once('open',()=>{
+  console.log("db connected")
+})
+
+--------------------------------------------------------------------------------------------
+import {model,Schema,Model,Document} from 'mongoose';
+
+interface IUser extend Document{
+  email:string;
+  firtName:string;
+  lastName:string;
+}
+
+cosnt UserSchema :Schema = new Schema({
+email:{type:string, required:true},
+firstName:{type:string,requried:true},
+lastName:{type:string,requred:true}
+})
+
+const User:Model<IUser> = model('model',UserSchema)
+
+------------------------------------------------------------------------
+
+
+
+
+import mongoose from mongoose;
+
+mongoose.connect('mongodb://localhost:27017/db',{
+  useNewUrlParser:true,
+  useUnifiedTopology:true
+});
+
+
+User.findOne()
+User.find()
+User.find({}).update({},{})
+
+--------------------------------------------------------------------------------------------------------------------
+MongoDB EcoSystem
+
+Self-Manged/EneterPrice --- cloudManager/OpsManager
+
+Atlas(Cloud) -------------------Real-Time Sync
+ 
+Compass
+
+BI Connectors
+
+MongoDB Charts
+
+Mobile 
+
+Stitch: 
+
+serverless Query API
+Serverless Functions
+Database Triggers
+Real-Time Sync
+
+---------------------------------------------------------------------------
+
+how to do search in mongodb with query?
+
+------------------------------------------------------------------------
+index is created with column name , so we need to search with coulumn name after creating the index.
+------------------------------------------------------------------ 
+
+sql vs nosql;
+ 
+Structured query language (SQL)  ----- No declarative query language
+
+SQL databases are table based databases --- NoSQL databases can be document based, key-value pairs, graph databases
+
+SQL databases are primarily called RDBMS or Relational Databases ---NoSQL databases are primarily called as Non-relational or 
+																		distributed database
+ 
+SQL databases have a predefined schema -----  NoSQL databases use dynamic schema for unstructured data.
+
+SQL databases are not suitable for hierarchical data storage.  ----  More suitable for the hierarchical data store as it supports 
+                                                                 key-value pair method.
+
+
+
+https://github.com/msaad-ullah/streams-mongo/blob/main/models/EmployeeModel.js
+
+
+
+Replical set: distributing data among multiple database instances ,redundant is available if loss of any db, other will
+protect the data
+--------------------------------------------------------------------------------------------------------
+
+✅ Quick Summary Table
+Code	Meaning	When It Happens	Example
+200	OK	Successful read/update/delete	GET /users/1
+201	Created	Resource successfully created	POST /users
+400 Invalid req body
+401	Unauthorized	No or invalid token	Missing JWT
+402	Payment Required	Payment/subscription issue	Trial expired
+403	Forbidden	No access rights	User not admin
+404	Not Found	Resource doesn’t exist	Wrong URL or ID
+
+Would you like me to include 500 (Internal Server Error) and 400 (Bad Request) too
+
+
+============================================================================================================================================
+
+employee collection = [
+    {
+        ""_id"": 1,
+        ""name"": ""John Doe"",
+        ""age"": 28,
+        ""position"": ""Software Engineer"",
+        ""salary"": 80000,
+        ""department"": ""Engineering"",
+        ""hire_date"": ISODate(""2021-01-15"")
+    },
+    {
+        ""_id"": 2,
+        ""name"": ""Jane Smith"",
+        ""age"": 34,
+        ""position"": ""Project Manager"",
+        ""salary"": 95000,
+        ""department"": ""Engineering"",
+        ""hire_date"": ISODate(""2019-06-23"")
+    }
+]
+
+1) Find all Employees Who Work in the "Engineering" Department.
+
+   db.employees.find({ department: "Engineering" })
+   
+2). Find the Employee with the second Highest Salary.   
+  
+   db.employees.find().sort({ salary: -1 }).limit(1).skip(2)
+   
+3) Update the Salary of "John Doe" to 90000. 
+
+db.employees.updateOne({ name: "John Doe" }, { $set: { salary: 90000 } })  
+
+4)  Count the Number of Employees in Each Department.
+
+db.employees.aggregate([
+    { $group: { _id: "$department", count: { $sum: 1 } } }
+])
+
+5) want only the Sales count,
+
+$match filters only Sales employees
+$count or $group then counts only those documents
+
+db.employees.aggregate([
+  { $match: { dept: "Sales" } },
+  { $count: "salesCount" }
+])
+
+(OR)
+
+db.employees.aggregate([
+  { $match: { dept: "Sales" } },
+  {
+    $group: {
+      _id: null,
+      salesCount: { $sum: 1 }
+    }
+  }
+])
+
+$in:
+----
+
+db.employees.aggregate([
+  {
+    $match: {
+      dept: { $in: ["Sales", "Accounting1"] }
+    }
+  }
+])
+
+$facet:
+=======
+What is $facet?
+
+$facet lets you run multiple aggregation pipelines in parallel on the same data and return all results in a single query.
+
+Think of it like:
+
+“From the same collection, give me different summaries at the same time.”
+
+
+🔹 Why $facet is useful
+1️⃣ Multiple results in one DB call
+
+Instead of running many queries:
+
+
+SQL	                MongoDB
+====                ========
+Multiple SELECTs	$facet
+GROUP BY CASE WHEN	$group + $cond
+
+db.employees.aggregate([
+  {
+    $facet: {
+      sales: [
+        { $match: { dept: "Sales" } },
+        { $count: "count" }
+      ],
+      accounting: [
+        { $match: { dept: "Accounting" } },
+        { $count: "count" }
+      ]
+    }
+  }
+])
+---------------------------------------------------------------------------------------------------
+
+CLUSTER:
+
+1️⃣ Click Create a Cluster
+
+You are telling MongoDB Atlas:
+
+“I want a new cloud database for my project”
+
+2️⃣ Choose Shared
+
+Shared cluster means:
+
+Low cost / Free or very cheap
+
+Resources are shared with others
+
+Good for:
+
+Learning
+
+Development
+
+Small projects
+
+Testing
+
+👉 For production with heavy traffic → Dedicated cluster
+👉 For learning / personal / startup → Shared is perfect
+========================================================================
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+
+@Schema()
+export class User {
+  @Prop({ unique: true })
+  email: string;
+
+  @Prop()
+  password: string;
+}
+
+export const UserSchema = SchemaFactory.createForClass(User);
+
+
+-----
+
+import { Module } from "@nestjs/common";
+import { MongooseModule } from "@nestjs/mongoose";
+import { UserSchema } from "./shemas/user.schema";
+
+@Module({
+  imports: [
+    MongooseModule.forFeature([{ name: 'User', schema: UserSchema }]),
+  ],
+  providers: [UsersService],
+  exports: [UsersService],
+})
+export class UsersModule {}
+--------------------
+
+@Injectable()
+export class UsersService{
+    constructor(
+        @InjectModel(User.name)
+        private userModel:Model<User>
+    ){}
+
+   async create(email: string, hashedPassword: string) {
+    return this.userModel.create({
+      email,
+      password: hashedPassword,
+    });
+  }
+  }
+
+
+
+==================================================================================================
+
+mongodb+srv://doctor_user:root123@doctor-finder-cluster.fzlztxk.mongodb.net/doctor-finder?retryWrites=true&w=majority
+========================================================================================================
+
+how to create view ,what is view:
+
+A VIEW in PostgreSQL is a virtual table based on the result of a SQL query.
+It does not store data physically (unless it is a MATERIALIZED VIEW); 
+instead it shows data from one or more tables whenever you query the view.
+
+note: MATERIALIZED view doesnt update when actual table updated, only normal view updated, 
+ MATERIALIZED view only update only when its refreshed,
+ 
+ CREATE TABLE students (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50),
+    marks INT
+);
+
+INSERT INTO students (name, marks) VALUES
+('Ravi', 70),
+('Suresh', 80),
+('Anil', 60);
+
+crate view:
+
+CREATE VIEW v_students AS
+SELECT id, name, marks
+FROM students;
+
+STEP 3 – Update ORIGINAL TABLE
+
+UPDATE students
+SET marks = 95
+WHERE name = 'Ravi';
+
+STEP 4 – Create MATERIALIZED VIEW
+CREATE MATERIALIZED VIEW mv_students AS
+SELECT id, name, marks
+FROM students;
+
+STEP 6 – Refresh Materialized View
+REFRESH MATERIALIZED VIEW mv_students;
+
+Final Truth
+============
+Normal View
+=====
+
+Not for speed → for structure, security, reusability: means 
+ out of many field , i create only view with only two columns ,share the view, so , not reveal all the data,
+ 
+ A. Pre-filtered Logic
+
+If view already contains filtering:
+
+CREATE VIEW v_active_students AS
+SELECT * FROM students
+WHERE status = 'ACTIVE';
+
+
+Then API doesn’t scan all rows → slightly faster + cleaner.
+
+Materialized View
+==================
+
+👉 Very fast ✅
+
+Because:
+data pre-calculated,no joins at runtime
+---------------------------------------
+Create Materialized View
+CREATE MATERIALIZED VIEW mv_student_report AS
+SELECT s.name, c.course, r.marks
+FROM students s
+JOIN results r ON s.id = r.student_id
+JOIN courses c ON c.id = r.course_id;
+
+For real performance boost
+=============================================-------------------------------================================================
+Stored Procedure =
+
+A stored procedure in PostgreSQL is a set of SQL statements (and optional procedural logic) that is saved inside the
+ database and can be executed whenever needed.
+It helps to move business logic closer to the database instead of writing it in the application code.
+
+🔹 Why use Stored Procedures?
+
+✅ Reuse the same logic from many applications
+
+✅ Better performance (code runs inside DB engine)
+
+✅ Reduce network traffic (one call instead of many queries)
+
+✅ Security – users can execute procedure without direct table access
+
+✅ Supports transactions, loops, conditions, error handling
+
+
+Pre-written SQL program inside PostgreSQL
+that we call like a function to perform database operations.
+
+2. Better Performance
+
+Query runs inside PostgreSQL engine
+
+No need to send multiple queries from application
+
+Less network round trips
+
+example:
+
+CREATE TABLE students (
+    id SERIAL PRIMARY KEY,
+    name TEXT,
+    age INT,
+    course TEXT
+);
+
+
+CREATE PROCEDURE add_student(
+    s_name TEXT,
+    s_age INT,
+    s_course TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO students(name, age, course)
+    VALUES (s_name, s_age, s_course);
+END;
+$$;
+
+disadvantage:
+But stored procedures in DB:
+Hard to track changes
+Hard to rollback
+Hard to review in pull requests
+
+stored procedure for nestjs exmaple: no need to write query, its already written in sql db side, just the procedure to insert data;
+
+import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { CreateStudentDto } from './dto/create-student.dto';
+
+@Injectable()
+export class StudentService {
+  constructor(private dataSource: DataSource) {}
+
+  async addStudent(dto: CreateStudentDto) {
+    await this.dataSource.query(
+      `CALL add_student($1, $2, $3)`,
+      [dto.name, dto.age, dto.course],
+    );
+
+    return { message: 'Student added successfully' };
+  }
+}
+============================================================================================
+
+✅ Meaning 1 – PostgreSQL Cluster = Database Server Instance
+👉 A PostgreSQL cluster is:
+
+A collection of databases managed by one PostgreSQL server process and sharing the same data directory.
+
+When you install PostgreSQL and run:
+
+initdb
+
+
+it creates a cluster.
+
+One cluster contains:
+
+Many databases
+
+Shared system catalogs
+
+One set of users/roles
+
+One configuration (postgresql.conf)
+
+One port (default 5432)
+=======================================================================
+
+Trigger =
+“A database event listener that runs a function automatically when table data changes.”
+=========================================================================
+
+MySQL supports multiple pluggable storage engines like InnoDB, MyISAM,
+ while PostgreSQL uses a single integrated MVCC-based storage engine and does not support engine switching.
+============================================================================================
+postgress used engine:
+3️⃣ MVCC (Multi-Version Concurrency Control)
+
+Multi-Version Concurrency Control
+---------------------------------
+
+1)MVCC allows multiple users to read and write data at the same time without blocking.
+
+2)MVCC, allowing multiple transactions to read/write data without locking conflicts.
+
+
+-----------------------------------------------------------------------------------------
+
+Why choose PostgreSQL over MySQL (short notes):
+
+Advanced features – PostgreSQL supports advanced features like window functions, CTEs, JSONB, and complex queries better
+					than MySQL.
+
+Better concurrency (MVCC) – PostgreSQL uses strong MVCC (Multi-Version Concurrency Control), allowing many reads/writes
+							without locking conflicts.
+
+Extensibility – PostgreSQL allows custom functions, data types, and extensions (like PostGIS).
+
+Standards compliance – PostgreSQL follows SQL standards more strictly than MySQL.
+
+Complex applications – PostgreSQL is preferred for analytics, financial systems, and enterprise applications.
+
+
+Feature				Purpose
+Window Function		Calculate values across rows (rank, running total)groupby 
+CTE	Break 			complex queries into readable parts
+
+window functions: RANK() ,ROW_NUMBER(),DENSE_RANK(),SUM() OVER(),AVG() OVER()
+
+
+CTE (Common Table Expression)
+
+A CTE is a temporary resultset defined inside a query using WITH.
+It makes complex queries easier to read and organize.
+
+Example
+
+WITH high_salary AS (
+   SELECT name, salary
+   FROM employees
+   WHERE salary > 8000
+)
+SELECT * FROM high_salary;
+
+------------------------------------------
+In PostgreSQL
+
+A database can contain multiple schemas.
+
+Structure:
+
+Server
+ └── Database (company)
+        ├── Schema (sales)
+        │      └── tables
+        ├── Schema (hr)
+        │      └── tables
+        └── Schema (public)
+               └── tables
+
+Example:
+
+sales.orders
+hr.employees
+public.users
+-------------------------------
+=======================================================================
+
+2dsphere index is a MongoDB geospatial index that supports queries on Earth-like coordinates using GeoJSON format.
+It enables operations like nearest search, radius search, and distance calculation efficiently.
+
+[
+{
+  "name": "Dr. Rajesh Kumar",
+  "specialty": "cardiologist",
+  "experience": 10,
+  "rating": 4.5,
+  "availability": true,
+  "location": {
+    "type": "Point",
+    "coordinates": [77.5946, 12.9716]
+  },
+  "address": "MG Road, Bangalore"
+},
+
+{
+  "name": "Dr. Anita Sharma",
+  "specialty": "dermatologist",
+  "experience": 6,
+  "rating": 4.2,
+  "availability": true,
+  "location": {
+    "type": "Point",
+    "coordinates": [77.5990, 12.9721]
+  },
+  "address": "Indiranagar, Bangalore"
+}]
+
+db.doctors.createIndex({ location: "2dsphere" })
+db.doctors.createIndex({ specialty: 1 })
+
+User Input
+
+“I have chest pain”
+AI → specialty = "cardiologist"
+
+User location:
+lng: 77.595
+lat: 12.97
+
+Query Mongo Will Run
+db.doctors.find({
+  specialty: "cardiologist",
+  availability: true,
+  location: {
+    $near: {
+      $geometry: {
+        type: "Point",
+        coordinates: [77.595, 12.97]
+      },
+      $maxDistance: 5000
+    }
+  }
+})
+
+
+👉 Returns:
+
+Dr. Rajesh Kumar
+
+Dr. Mohan Reddy
+===================================================================================
+Normalization in Database:
+---------------------------
+Normalization in Database is the process of organizing data into multiple related tables to remove redundancy (duplicate data) and 
+improve data integrity.
+
+Simple definition
+
+Normalization = Remove duplicate data + Proper structure + Maintain relationships
+
+Types of Normal Forms (Important for interview) 🎯
+1NF (First Normal Form)
+-----------------------
+Rule:
+
+No multiple values in one column
+
+Each column contains atomic (single) value
+
+❌ Bad:
+
+id	courses
+1	Java, Node
+
+✅ Good:
+
+id	course
+1	Java
+1	Node
+2NF (Second Normal Form)
+-------------------------
+Rule:
+
+Must be in 1NF
+
+No partial dependency on composite key
+
+Example: Separate student and course info into different tables
+
+3NF (Third Normal Form) ⭐ Most commonly used
+-------------------------------------
+Rule:
+
+Must be in 2NF
+
+No transitive dependency
+
+❌ Bad:
+| student_id | student_name | instructor_name | instructor_phone |
+
+Instructor phone depends on instructor, not student
+
+✅ Good:
+Separate Instructor table
+
+Real-world example (Hospital)
+
+Not normalized:
+| patient | doctor | doctor_phone |
+
+Normalized:
+
+Patient table
+
+Doctor table
+
+Relation table
+
+Advantages ✅
+
+Removes duplicate data
+
+Saves storage
+
+Easy updates
+
+Prevents inconsistency
+
+Better data integrity
+
+Disadvantages ❌
+
+More tables
+
+Need JOIN queries
+
+Slightly complex queries
+
+
+
+
+

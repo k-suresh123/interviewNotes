@@ -1,0 +1,92 @@
+// manual creating eks cluster by running this below command:
+
+---------------------------------------------------------------------
+eksctl.yamlapiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: my-eks-cluster
+  region: ap-south-1
+
+managedNodeGroups:
+  - name: worker-nodes
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 5
+    
+---------------------------------------------------------------
+//cmd:eksctl create cluster -f eksctl.yaml:
+
+This will automatically create:
+
+✅ EKS Cluster
+✅ Node Group
+✅ EC2 Worker Nodes
+✅ VPC, Subnets, Security Groups (if not specified)
+
+=============================================================
+These are AWS networking components that EKS needs to run your Kubernetes cluster.
+
+1. VPC (Virtual Private Cloud)
+
+Think of a VPC as your private network inside AWS.
+
+Without a VPC:
+
+EC2 nodes cannot communicate.
+Pods cannot communicate.
+Load Balancers cannot expose applications.
+
+2. Subnets
+-----------
+A subnet is a smaller network inside the VPC.
+
+EKS requires subnets because:
+
+EC2 worker nodes are launched into subnets.
+Pods get IP addresses from subnet ranges.
+Load Balancers are attached to subnets.
+
+3. Security Groups
+-------------------
+Security Groups act like firewalls.
+
+Example rules:
+Allow:
+- SSH (22)
+- HTTP (80)
+- HTTPS (443)
+- Kubernetes traffic
+
+How Everything Connects
+Internet
+    |
+Load Balancer
+    |
+Security Group
+    |
+VPC
+    |
++-------------------+
+| Subnet A          |
+|   EC2 Node        |
+|      Pod A        |
+|      Pod B        |
++-------------------+
+|
++-------------------+
+| Subnet B          |
+|   EC2 Node        |
+|      Pod C        |
+|      Pod D        |
++-------------------+
+--------------------------------------------------------
+Why does EKS need VPC, Subnets, and Security Groups?
+
+You can answer:
+
+"EKS runs worker nodes on EC2 instances. Those EC2 instances require a VPC for networking,
+ subnets for IP allocation and high availability across availability zones, 
+ and security groups to control inbound and outbound traffic. 
+ These components provide connectivity and security for the Kubernetes cluster."

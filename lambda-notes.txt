@@ -1,0 +1,741 @@
+Vercel is a complete frontend deployment platform with CDN, routing, serverless functions, and Git-based CI/CD.
+AWS S3 is only an object storage service — for hosting we must combine it with CloudFront and other AWS services.”
+
+1. Core Difference
+Feature	           		Vercel	                 	AWS S3
+Purpose	           		Full frontend platform	 	Object storage
+Hosting type	 		Smart hosting + CDN			Static file storage
+Routing	         		Automatic					Manual config
+Backend support	 		Yes (serverless)			No
+Deployment	     		Git push → auto				Upload files
+Dev experience	 		Very easy					More config
+Enterprisecontrol		Limited						Full control
+
+CDN (Content Delivery Network)
+Instead of loading your app from one server (e.g., US),
+👉 CDN serves it from a nearby server (like India) → faster load
+
+👉 What is Vercel? (Simple Explanation)
+
+Vercel is a cloud platform used to deploy frontend applications easily.
+
+You can think:
+
+Vercel = “Google Drive + Hosting + CDN + CI/CD for frontend code”
+
+
+1. What Exactly Vercel Does
+---------------------------
+Vercel provides:
+
+✅ Hosting
+✅ Global CDN
+1️⃣ What is CDN?
+CDN = Content Delivery Network
+With CDN
+
+Files are copied to many locations:
+
+India,USA Europe Singapore Australia
+
+Flow:
+USA user → USA edge server
+India user → India edge server
+
+👉 A network of servers across the world that store your frontend files.
+✅ HTTPS automatically
+✅ GitHub auto deployment
+✅ Serverless backend support
+✅ Environment variables
+✅ Preview URLs for every branch
+
+2️⃣ What is SSR?
+SSR = Server Side Rendering
+Normal React (CSR)
+Browser downloads:
+
+empty HTML big JS JS runs
+Then UI appears
+
+2. Where Is Vercel Available?
+
+👉 Vercel is a cloud platform available online
+
+You access it at:
+
+🌐 https://vercel.com
+
+It is:
+
+Not software you install locally
+
+Not a physical server
+
+It’s a managed cloud service (like Netlify)
+
+4. What Type of Projects Run on Vercel
+========================================
+Frontend
+
+React apps
+
+Next.js
+
+Static HTML/CSS
+
+Portfolio sites
+
+Backend (Limited)
+
+Serverless functions
+
+API routes in Next.js
+
+Traditional Server (EC2 / VPS / DigitalOcean / Nginx)
+=====================================================
+
+You manage:
+
+Operating system,Node version,Web server (Nginx/Apache),PM2 / process manager,SSL,Scaling,Deploy scripts
+Caching,CDN (separate)
+
+👉 You deploy an app + server runtime.
+
+Example:
+
+npm run build
+npm start
+
+Server keeps running 24/7.
+
+Vercel
+=====
+👉 You don’t manage servers at all.
+
+You deploy:
+
+➡ Just your FRONTEND CODE
+➡ Vercel handles everything:
+
+Build ,Hosting ,CDN,SSL,Scaling,Functions,Performance
+
+It is a Frontend Cloud Platform, not a raw server.
+
+=========================================================================================================================================
+								LAMBDA-LAMBDA-LAMBDA-LAMBDA-LAMBDA-LAMBDA-LAMBDA-LAMBDA
+								--------------------------------------------------------
+								
+								
+
+1. What Exactly is AWS Lambda?
+
+AWS Lambda is:
+
+👉 A place where you run only functions, not servers.
+
+AWS Lambda follows a Serverless, Event-Driven, Function-as-a-Service (FaaS) architecture.
+
+✅ Lambda = Serverless + Event Driven + Stateless
+
+You don’t manage servers
+Code runs only when triggered
+Auto-scales automatically
+Pay only for execution time
+
+Think like:
+
+“Give me your JavaScript function → I’ll run it when needed → you pay only for that run.”
+
+Traditional Server behaves:
+===========================
+ 
+Browser → EC2 Server → Node App running 24/7
+You pay even when:
+no users
+no requests
+server idle
+
+Lambda Way
+Browser → API Gateway → Lambda → DB
+
+
+
+👉 Function runs ONLY when called.
+=====================================
+2. Advantages of Lambda
+💰 1. Cost Saving
+
+Pay per request
+No idle cost
+
+Great for startups
+
+⚙️ 2. Auto Scaling
+--------------------
+1 user → 1 instance
+1 lakh users → auto 1 lakh instances
+
+🧑‍💻 3. No DevOps Headache
+
+No:
+server setup,nginx , pm2, docker,patching
+
+
+🚀 4. Fast Development
+Just focus on:
+
+👉 Business logic
+🔐 5. Security
+
+AWS handles :OS network,scaling,DDos
+
+
+3. Where Lambda is Used
+
+✅ REST APIs
+✅ Background jobs
+✅ Image processing
+✅ Email sending
+✅ Cron jobs
+✅ Microservices
+✅ Webhooks	
+
+
+A. Event-Driven Architecture
+
+Lambda runs based on events like:
+API Gateway HTTP request
+S3 file upload
+SQS message
+DynamoDB stream
+CloudWatch schedule
+
+Event → Lambda Function → Response
+
+👉 EventBridge = brain
+👉 SNS/SQS = delivery mechanisms
+
+“EventBridge is an event bus used to build event-driven, loosely coupled architectures.
+=============
+It routes events from AWS services, custom apps, or SaaS to targets like Lambda, SQS, SNS.
+It helps remove direct service-to-service calls and enables async scalable communication.”
+
+Interview Answer – Short & Perfect
+=====================================
+👉 SQS = : sends to one consumer,Queue (reliable message storage & processing)
+SQS is a queue service used to store messages and process them asynchronously.
+
+SNS is a publish/subscribe service used to broadcast messages to multiple subscribers.
+
+EventBridge → routes events based on rules
+
+Service A → EventBridge (event bus) → Rules → Targets (Lambda, SQS, SNS, etc.)
+
+7️⃣ Node Example Idea
+========================
+SNS Publish:
+sns.publish({
+  TopicArn,
+  Message: JSON.stringify(data)
+})
+
+SQS Consume:
+sqs.receiveMessage({
+  QueueUrl
+})
+
+
+
+1. Execution Model :------------------
+-------------------
+Every Lambda has:
+
+Handler,Event,Context
+
+index.js file has this default function:
+
+exports.handler = async (event, context) => {}
+
+event :input data
+context :runtime info
+
+2. Cold Start Concept
+----------------------
+First time:❄ cold start → slow
+Next calls:⚡ warm → fast
+
+3. Stateless:❌ No session,❌ No local storage
+
+Use: DynamoDB,S3,Redis						
+								
+
+“How did you test Lambda?”:
+---------------------------
+Say:
+
+“I tested Lambda directly from AWS console using Test Event option.
+Created a sample event JSON and triggered function to verify response and CloudWatch logs.”
+
+When you click Test:
+====================
+AWS will:
+
+Trigger your Lambda function
+Pass event JSON
+Show response + logs
+
+
+example program for crud;
+==========================
+
+const { v4: uuid } = require("uuid");
+
+let users = [];
+
+exports.handler = async (event) => {
+
+  const method = event.httpMethod;
+  const path = event.path;
+
+  // GET /users
+  if (method === "GET" && path === "/users") {
+    return response(200, users);
+  }
+
+  // POST /users
+  if (method === "POST" && path === "/users") {
+
+    const body = JSON.parse(event.body);
+
+    const user = {
+      id: uuid(),
+      name: body.name,
+      email: body.email
+    };
+
+    users.push(user);
+
+    return response(201, user);
+  }
+
+  return response(404, { message: "Not found" });
+};
+
+function response(status, data) {
+  return {
+    statusCode: status,
+    body: JSON.stringify(data)
+  };
+}
+======================================================================
+
+MONOREPO IS BEST FOR MICRO SERVICES:
+
+1. Industry Trend (2024–2025 Reality)
+✅ Most modern companies prefer:
+
+👉 Monorepo for microservices
+with independent deployment pipelines.
+Not multiple random repos.
+
+2. Why Monorepo Is Considered Best Today
+A. Real Industry Reasons
+Code sharing is easy
+
+common utils,types,DTOs,validation,Consistent versions,same Node version
+same ESLint,same libraries,Easier refactoring
+change DTO → affects all services
+no breaking contracts
+Single CI/CD platform
+
+B. Big Companies Using Monorepo
+
+GooglE.uber, microsoft,airnb,swigg
+
+3. But Deployment Is Still Separate
+
+Even in monorepo:
+
+project (one GitHub repo)
+│
+├── services/
+│   ├── user-service   → Lambda 1
+│   ├── order-service  → Lambda 2
+│   ├── payment-service→ Lambda 3
+│
+├── packages/
+│   ├── common-dto
+│   ├── logger
+
+
+👉 One repo
+👉 Many Lambdas
+
+1️⃣ Where Errors Can Happen in Lambda
+
+Inside your code
+Timeout
+Memory limit
+Dependency failure
+Downstream services (DB/API)
+Event source failures (SQS, SNS, API Gateway)
+
+error code:
+
+Use:
+
+400 → validation
+401 → auth
+429 → rate limit
+500 → internal
+
+B. SQS → Lambda (MOST IMPORTANT)
+Never lose messages
+If Lambda throws → message goes back to queue
+After max retry → move to DLQ
+
+Configure:
+maxReceiveCount: 3–5
+Dead Letter Queue
+
+
+5️⃣ Retry Strategy Inside Lambda
+===============================
+async function retry(fn, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i === retries - 1) throw e;
+
+      await new Promise(r =>
+        setTimeout(r, 2 ** i * 100)
+      );
+    }
+  }
+  
+Idempotency — Simple Meaning
+==============================
+
+👉 Doing the same operation multiple times should give the same result as doing it once.
+
+Even if the request is repeated (because of retries, network issues, or user clicking twice), 
+the system must NOT create duplicate side effects.
+
+Why Idempotency is VERY Important in Lambda?
+==============================================
+
+Because Lambda automatically retries:
+
+SQS → multiple retries
+
+API Gateway → client retry
+
+EventBridge → retry
+
+Timeout → re-invoke
+
+Without idempotency:
+
+❌ 2 orders created
+❌ 2 payments deducted
+❌ 2 emails sent
+❌ duplicate DB records
+
+async function pay(event) {
+
+ const key = event.headers["x-idempotency-key"];
+ const old = await table.get(key);
+ if (old) return old;
+ const payment = await stripe.charge();
+
+ await table.put({
+   id: key,
+   status: "SUCCESS",
+   paymentId: payment.id
+ });
+
+ return payment;
+}
+
+
+Interview Definition
+
+Idempotency ensures that multiple identical requests have the same effect as a single request,
+ preventing duplicate side effects in distributed systems.
+ 
+ 
+ ========================================================================================
+ Why use SQS?:
+ ------------
+Decouples services(SQS queue as a buffer between them)
+Handles traffic spikes
+Retries failed processing
+Guarantees message delivery
+
+
+
+
+DynomoDb:
+---------
+
+DynamoDB uses the partition key hash to distribute data evenly across partitions and provide fast lookups.
+
+What is a Partition Key?
+
+A partition key is an attribute (column) whose value DynamoDB uses to decide which physical partition (storage node) will 
+store your item.
+ex:
+you insert:
+
+{
+  "UserId": "U101",
+  "Name": "Suresh"
+}
+
+DynamoDB performs:
+
+hash("U101")
+
+Why Use a Partition Key?
+========================
+1. Fast Lookup
+
+Instead of scanning the whole table:
+
+SELECT * FROM Users WHERE UserId='U101'
+
+DynamoDB knows exactly which partition contains U101.
+
+hash(U101) → Partition B
+
+It directly goes to Partition B.
+
+Time taken is very small, even if table contains millions of records.
+
+2. Scalability
+==============
+Imagine:
+
+10 million users
+
+Data can be spread across many partitions:
+
+Partition A → 3M users
+Partition B → 4M users
+Partition C → 3M users
+
+Composite Primary Key
+=====================
+Combination of:
+
+Partition Key + Sort Key
+
+Example:
+
+UserId	OrderId
+U101	O1
+U101	O2
+
+Q: Does every partition key create a DynamoDB partition?
+---------------------------------------------------------
+A: No. Every partition key value is hashed, and the hash determines which physical partition stores the item.
+ Multiple partition key values can reside in the same physical partition. 
+ DynamoDB automatically manages the number of partitions.
+ 
+ Where is the Partition Key configured?
+--------------------------------------
+When creating the table.
+
+Example:
+
+const params = {
+  TableName: 'Users',
+  KeySchema: [
+    {
+      AttributeName: 'UserId',
+      KeyType: 'HASH' // Partition Key
+    }
+  ]
+};
+
+Or in AWS Console:
+
+Table Name: Users
+Partition Key: UserId
+
+Once created, you cannot change the primary key structure. You would need to create a new table.
+
+8. What is GSI?
+---------------
+Global Secondary Index.
+
+Allows querying using another attribute.
+
+Table:
+
+{
+  "userId": "123",
+  "email": "abc@gmail.com"
+}
+
+Need search by email.
+
+Create GSI:
+-----------
+email-index
+
+9. Difference between GSI and LSI?
+GSI	LSI
+Different partition key	Same partition key
+Created anytime	Created during table creation
+Separate throughput	Shares throughput
+
+--------------------------------------------------------------------------------------------
+Summary
+Lambda itself has no port.
+API Gateway receives HTTP requests and invokes Lambda.
+Lambda receives request details in the event object.
+Different event sources send different event structures:
+
+API Gateway → event.httpMethod, event.path
+SQS → event.Records
+SNS → event.Records[0].Sns
+EventBridge → event.source, event.detail
+------------------------------------------------------------------------------------------------------
+
+Here are the typical event structures for 4 common Lambda triggers.
+
+1. API Gateway → Lambda
+
+HTTP request:
+------------
+GET /users?id=10
+
+Event received by Lambda:
+-------------------------
+{
+  "httpMethod": "GET",
+  "path": "/users",
+  "headers": {
+    "Authorization": "Bearer token"
+  },
+  "queryStringParameters": {
+    "id": "10"
+  },
+  "body": null
+}
+
+Handler:
+--------
+exports.handler = async (event) => {
+  console.log(event.httpMethod); // GET
+  console.log(event.path);       // /users
+};
+2. SQS → Lambda
+
+Message sent to SQS:
+---------------------
+{
+  "userId": 123,
+  "action": "CREATE"
+}
+
+Event received by Lambda:
+-------------------------
+{
+  "Records": [
+    {
+      "messageId": "abc123",
+      "body": "{\"userId\":123,\"action\":\"CREATE\"}"
+    }
+  ]
+}
+
+Handler:
+-----------
+exports.handler = async (event) => {
+  for (const record of event.Records) {
+    const msg = JSON.parse(record.body);
+
+    console.log(msg.userId);
+    console.log(msg.action);
+  }
+};
+3. SNS → Lambda
+----------------
+Message published to SNS:
+
+{
+  "userId": 123,
+  "email": "test@gmail.com"
+}
+
+Event received by Lambda:
+--------------------------
+{
+  "Records": [
+    {
+      "Sns": {
+        "Message": "{\"userId\":123,\"email\":\"test@gmail.com\"}"
+      }
+    }
+  ]
+}
+
+Handler:
+--------
+exports.handler = async (event) => {
+
+  const message =
+    JSON.parse(event.Records[0].Sns.Message);
+
+  console.log(message.userId);
+};
+4. EventBridge → Lambda
+
+Event sent:
+------------
+{
+  "source": "user-service",
+  "detail-type": "UserCreated",
+  "detail": {
+    "userId": 123,
+    "name": "Suresh"
+  }
+}
+
+Event received by Lambda:
+--------------------------
+{
+  "version": "0",
+  "source": "user-service",
+  "detail-type": "UserCreated",
+  "detail": {
+    "userId": 123,
+    "name": "Suresh"
+  }
+}
+
+Handler:
+--------
+exports.handler = async (event) => {
+
+  console.log(event.source);
+  console.log(event["detail-type"]);
+
+  console.log(event.detail.userId);
+};
+Quick Identification  Trigger	How to Identify in Lambda
+----------------------------------------------------------
+
+API Gateway	:event.httpMethod, event.path
+SQS	:event.Records[0].body
+
+SNS	:event.Records[0].Sns.Message
+EventBridge:	event.source, event.detail
+------------------------------------------------------------------------------------------------------
+
+
+
+

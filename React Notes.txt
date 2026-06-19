@@ -1662,3 +1662,36 @@ export const AuthProvider = ({ children }) => {
 };
 -----------------------------------------------------------------
 
+
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [products, setProducts] = useState([]);
+  const allowedTags = ["beauty", "fragrances"];
+
+  useEffect(() => {
+    async function getProducts() {
+      const response = await fetch("https://dummyjson.com/products");
+      const data = await response.json();
+
+      const filteredProducts = data.products.filter((product) =>
+        product.tags.some((tag) => allowedTags.includes(tag))
+      );
+
+      setProducts(filteredProducts);
+    }
+
+    getProducts();
+  }, []);
+
+  return (
+    <ul>
+      {products.map((product) => (
+        <li key={product.id}>
+          {product.id} - {product.title}
+        </li>
+      ))}
+    </ul>
+  );
+}
+

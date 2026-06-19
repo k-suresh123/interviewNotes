@@ -71,3 +71,50 @@ const person = {
 };
 
 person.greet();
+=========================================================
+<script>
+//https://www.freecodecamp.org/news/thrown-for-a-loop-understanding-for-loops-and-timeouts-in-javascript-558d8255d8a4/
+
+for( var i=0;i<5;i++)
+{
+
+setTimeout(()=>{
+console.log(i)
+},i*1000)
+}
+
+console.log(Number(undefined)); // NaN
+console.log(Number(null));      // 0
+// the arithmetic oprator is convert operands to numbers 
+// '-' is an arithmetic operator, so JavaScript converts operands to numbers.
+// Number(null)  // 0
+// Number(-2)  //  -2
+console.log(null - 2);      // -2   (null becomes 0)
+
+
+//// Number(null)  // NaN 
+console.log(undefined - 2);  // NaN 
+console.log("5" - 2);       // 3    ("5" becomes 5)
+console.log("5" + 2);		//52
+console.log("5" * 2);       //10
+console.log(true - 2);      // -1   (true becomes 1)
+
+console.log(typeof(NaN) == typeof(NaN)) // true
+console.log(NaN === NaN) //false
+console.log(NaN == NaN)  // false
+console.log(typeof(NaN)) //number
+console.log(NaN)  //  NaN
+
+console.log(undefined == null) // true
+console.log(undefined === null) // false
+console.log(typeof(undefined)) // undefined
+console.log(typeof(null)) // object
+
+
+console.log([]+[])// output nothing // 
+console.log({}+{}) // object+object
+console.log({}+[])  //object 
+
+
+
+</script>
